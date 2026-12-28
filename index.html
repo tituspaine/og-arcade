@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fairwind · OG Games</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12627d">
+<style>
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:root{font:16px/1.35 system-ui,sans-serif;color:#103c4c;--sun:#ffd761;--ink:#103c4c;--paper:#fffdf2}
+body{margin:0;overflow:hidden;background:#167a94}
+canvas,#overlay,#shade{position:absolute;inset:0;width:100%;height:100%}
+#shade{background:linear-gradient(#00415e6b,transparent 37%,transparent 61%,#003b50a8);pointer-events:none}
+main{position:relative;height:100vh;height:100dvh;max-width:1100px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(19px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;align-items:center;flex-direction:column;pointer-events:none}
+[hidden]{display:none!important}
+header,.row,.key,#controls,#nav,#wind,#stats,#title,#footer,#race,#guide{display:flex;align-items:center;justify-content:center;gap:10px}
+header,#controls{width:100%;justify-content:space-between}
+button{border:0;border-radius:15px;background:var(--paper);color:var(--ink);font:780 15px/1.15 system-ui,sans-serif;padding:0 16px;pointer-events:auto;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:inset 0 -3px #0b4c5b23,0 4px 10px #06354e26}
+button:active,.held{transform:translateY(2px);background:var(--sun);box-shadow:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.icon{width:44px;padding:0}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px}
+#mute[aria-pressed=false] .off,#mute[aria-pressed=true] .on{display:none}
+h1,h2,p{margin:0}
+h1,h2{letter-spacing:-.058em;font-weight:950;line-height:1.04}
+h1{font:italic 800 clamp(60px,min(18vw,14vh),130px)/1.04 Georgia,serif;letter-spacing:-.072em;text-shadow:0 4px #11475b}
+h2{font-size:clamp(25px,4.4vh,37px)}
+.small,small,#message{font:bold 12px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+#title,#footer,#race{flex-direction:column;text-align:center;color:var(--paper)}
+#brand{font-weight:900;letter-spacing:-.05em;font-size:19px;color:white}
+#brand svg{fill:var(--sun);stroke:none;width:31px;height:31px}
+#title{margin-top:clamp(20px,4vh,62px);gap:4px}
+#title .small{letter-spacing:.28em}
+#footer{margin-top:auto;gap:15px;text-shadow:0 2px 4px #0a3d52}
+#nav{gap:18px}
+#nav>div{min-width:170px}
+#record{color:#ffe6a3;font-size:13px;font-weight:750;margin-top:6px}
+#tip{font-size:14px;font-weight:700}
+.hot{background:var(--sun);font-size:17px}
+#footer .row button{height:56px;min-width:clamp(126px,38vw,167px)}
+#race{flex:1;width:100%;gap:10px}
+#stats{gap:25px;color:var(--paper);text-shadow:0 2px 4px #0b525c}
+#stats b{display:block;font-size:24px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#wind,#guide{background:#073951e3;border:1px solid #fffdf03d;border-radius:14px;padding:10px 15px;gap:11px}
+#wind svg{width:34px;height:34px;fill:var(--sun);stroke:none}
+#wind b{font-size:15px;white-space:nowrap}
+#message{background:var(--sun);color:var(--ink);padding:8px 14px;border-radius:45px;letter-spacing:.03em;max-width:96%}
+#controls{margin-top:auto}
+.key{width:clamp(79px,19vw,104px);height:clamp(61px,11vh,90px);flex-direction:column;gap:4px;padding:0;font-size:11px}
+.key svg{width:27px;height:27px}
+#guide{flex-direction:column;gap:2px;padding:8px 15px}
+#guide b{font-size:19px;font-variant-numeric:tabular-nums}
+#overlay{display:grid;place-items:center;padding:14px;background:#00344980;backdrop-filter:blur(5px)}
+section{width:min(410px,100%);background:var(--paper);text-align:center;padding:clamp(20px,4vw,31px);border-radius:26px;max-height:100%;overflow:auto;box-shadow:0 14px 36px #032f4b47}
+section,section *{touch-action:pan-y}
+section p{font-size:15px;font-weight:520;line-height:1.55;margin:14px 0 21px;text-wrap:balance;color:#345c67}
+section .row{flex-wrap:wrap;gap:11px}
+section button{background:#deecea}
+section h2{margin:10px 0}
+#score{font-size:35px;font-weight:900;letter-spacing:-.06em;color:#108283}
+@media(max-width:600px){
+ main{padding-inline:10px}
+ #stats{gap:11px}
+ #stats b{font-size:19px}
+ .small,small,#message{font-size:10px}
+ .row,#wind,#nav{gap:7px}
+ #wind svg{width:27px;height:27px}
+ #guide b{font-size:17px}
+ #guide .small{letter-spacing:.04em}
+ #guide{padding:10px}
+ #nav>div{min-width:158px}
+ #footer .row button{font-size:15px}
+ #tip{font-size:13px}
+}
+@media(max-height:510px){
+ main{padding-block:7px 10px}
+ #title{position:absolute;top:12px;margin:0}
+ h1{font-size:44px}
+ #tip,#title .small{display:none}
+ #footer{flex-direction:row;gap:18px}
+ #footer .row button{min-width:105px;font-size:14px;height:44px}
+ #nav{gap:5px}
+ #nav>div{min-width:137px}
+ h2{font-size:21px}
+ #record{margin-top:2px;font-size:12px}
+ #race{margin-top:-42px;gap:4px}
+ #stats{gap:15px}
+ #stats b{font-size:18px}
+ #wind{padding:4px 10px}
+ #wind svg{width:25px;height:25px}
+ #wind .small{font-size:9px}
+ #wind b{font-size:13px}
+ #message{font-size:10px;padding:5px 10px}
+ #guide{padding:4px 12px}
+ #guide b{font-size:15px}
+ .key{height:51px;width:75px;gap:0;font-size:10px}
+}
+#rescue{font-size:14px;background:#ff7b4d;color:#102d40}
+#reefs{position:absolute;bottom:calc(max(15vh,95px) + env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));background:#ffbb69;font-size:13px}
+#reefs[aria-pressed=true]{background:#183b50;color:white;border:2px solid #ffc962}
+@media(max-width:355px){#brand{font-size:14px;gap:3px}#rescue{padding-inline:9px}}
+@media(max-height:510px){#reefs{bottom:74px;min-height:37px}#rescue{padding-inline:8px;font-size:12px}}
+</style>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="description" content="Race a fleet around eight island courses, then locate 40 drifting life rafts over eight rescue patrols with changing crosscurrents.">
+<link rel="author" href="https://og-fairwind.tituspainework.workers.dev/source/">
+<script src="/install.js" defer></script>
+</head>
+<body>
+<canvas id="sea" aria-label="Overhead view of the regatta. Tap or drag on the water to set your boat's heading."></canvas>
+<div id="shade"></div>
+<main>
+<header>
+ <div id="brand" class="row"><svg viewBox="0 0 32 32"><path d="M15 2v19H4zM18 6v15h11ZM1 24h30l-6 5H6Z"/></svg>OG Games</div>
+ <div id="stats" hidden>
+  <div><span class="small">Time</span><b id="time"></b></div>
+  <div><span class="small">Gates</span><b id="marks"></b></div>
+  <div id="rankBox"><span class="small">Place</span><b id="rank"></b></div>
+ </div>
+ <div class="row">
+  <button id="rescue">Rescue</button>
+<button class="icon" id="mute" aria-pressed="false" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="m16 10 5 5m-5 0 5-5"/></svg></button>
+  <button class="icon" id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 8 4l-3 2v1M12 20h.01"/></svg></button>
+  <button class="icon" id="pause" hidden aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
+ </div>
+</header>
+<div id="title"><span class="small">Island Regatta</span><h1>Fairwind</h1></div>
+<div id="footer">
+ <div id="nav">
+  <button class="icon" id="prev" aria-label="Previous course"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <div><div id="number" class="small"></div><h2 id="course"></h2><div id="record"></div></div>
+  <button class="icon" id="next" aria-label="Next course"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+ </div>
+ <div class="row"><button class="hot" id="fleet">Race fleet</button><button id="trial">Time trial</button></div>
+ <p id="tip">Follow the gold gates. Catch the breeze.</p>
+</div>
+<div id="race" hidden>
+ <div id="wind"><svg id="arrow" viewBox="0 0 32 32"><path d="M2 2 30 16 2 30l8-14z"/></svg><div><div class="small">Wind</div><b id="knots"></b></div></div>
+ <div id="message"></div>
+ <button id="reefs" aria-pressed="false">Reef sail · S</button>
+<div id="controls">
+  <button class="key" id="left"><svg viewBox="0 0 24 24"><path d="M20 19A12 12 0 0 0 4 6m0-4v6h6"/></svg>PORT</button>
+  <div id="guide"><b id="speed"></b><div class="small" id="nextGate"></div></div>
+  <button class="key" id="right"><svg viewBox="0 0 24 24"><path d="M4 19A12 12 0 0 1 20 6m0-4v6h-6"/></svg>STARBOARD</button>
+ </div>
+</div>
+</main>
+<div id="overlay" hidden><section>
+ <div id="chapter" class="small"></div><h2 id="headline"></h2><div id="score"></div><p id="detail"></p>
+ <div class="row"><button id="action" class="hot"></button><button id="retry">Retry</button><button id="home">Courses</button></div>
+</section></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),c=$('sea').getContext('2d',{alpha:false});
+const {sin,cos,atan2,PI,hypot,min,max,floor,round,abs,exp}=Math,tau=2*PI;
+const norm=a=>atan2(sin(a),cos(a)),clamp=(v,a,b)=>max(a,min(v,b)),mix=(a,b,t)=>a+(b-a)*t;
+const noise=i=>{const v=sin(i*432.76+79.4)*18914.3;return v-floor(v)};
+const ink='#0b3c54',sun='#ffd052',paper='#fffef0';
+const team=['#1964da','#d63a35','#1c9371','#8545a2'];
+const courses=[
+ ['Lagoon',5,[[0,-550],[620,-930],[1250,-710],[1710,-100],[2210,-395]]],
+ ['Coral Run',-32,[[0,-600],[-580,-950],[-1130,-520],[-1530,-1150],[-920,-1610],[-395,-1450]]],
+ ['Crescent',95,[[0,-620],[530,-980],[1160,-1270],[1640,-730],[1590,-85],[1050,380],[460,530]]],
+ ['Reef Knot',-82,[[0,-660],[620,-970],[1060,-400],[1710,-340],[2140,-940],[1850,-1580],[1310,-1630],[840,-2110]]],
+ ['Palm Strait',155,[[0,-550],[-490,-1070],[-255,-1710],[405,-2070],[880,-1520],[1530,-1760],[2130,-1410],[2760,-1730]]],
+ ['Whitecaps',44,[[0,-690],[560,-1050],[830,-1740],[1460,-2040],[2070,-1660],[2460,-1000],[1900,-440],[1560,210],[830,240]]],
+ ['Cape Echo',113,[[0,-665],[-490,-1240],[-1070,-920],[-1220,-250],[-1800,80],[-2370,-310],[-2550,-950],[-2230,-1620],[-1690,-2180],[-1000,-2250]]],
+ ['Grand Tour',174,[[0,-680],[490,-1190],[1170,-1190],[1590,-1740],[1240,-2320],[500,-2550],[-140,-2260],[-510,-1670],[-1220,-1330],[-1750,-690],[-1480,-70],[-825,110]]]
+];
+const names=['1st','2nd','3rd','4th'];
+const fmt=t=>t.toFixed(2)+'s';
+let records=Array(8).fill(null),muted=false;
+try{
+ const data=JSON.parse(localStorage.getItem('fairwind:1'));
+ if(data?.records?.length===8)records=data.records;
+ muted=!!data?.muted;
+}catch{}
+function save(){try{localStorage.setItem('fairwind:1',JSON.stringify({records,muted}))}catch{}}
+let audio;
+function wake(){
+ if(muted||!window.AudioContext)return;
+ try{if(!audio)audio=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+}
+function pip(start,end,d=.17){
+ if(muted||!audio)return;
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ o.frequency.value=start;o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.value=.08;
+ g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(audio.destination);o.start();o.stop(t+d);
+}
+$('mute').setAttribute('aria-pressed',muted);
+$('mute').onclick=()=>{muted=!muted;save();$('mute').setAttribute('aria-pressed',muted);wake();pip(470,650)};
+let stage=0,mode='menu',fleet=false,started,clock=0,time,gates,islands,boats,player,wind,flow,camX,camY;
+let W,H,zoom,bg,notice,held={},pointer=null;
+function segment(x,y,a,b){
+ const dx=b.x-a.x,dy=b.y-a.y;
+ const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy),0,1);
+ return hypot(x-a.x-t*dx,y-a.y-t*dy);
+}
+let rescue=false,reef=false,currents=[],rescued=0,recoveries=[];
+try{recoveries=JSON.parse(localStorage.getItem('fairwind:rescue'))||[]}catch{}
+function toggleSail(){
+ if(mode!=='race'||!rescue)return;
+ reef=!reef;$('reefs').setAttribute('aria-pressed',reef);
+ $('reefs').textContent=reef?'Full sail · S':'Reef sail · S';
+}
+$('reefs').onclick=toggleSail;
+$('rescue').onclick=()=>{rescue=true;start(false)};
+function reliefRoute(){
+ const route=[];let origin={x:0,y:0};
+ for(const [i,g] of gates.entries()){
+  // Alternate channel crossings with rescue stops off the racing line.
+  const sign=i%2?1:-1;
+  const x=mix(g.x,origin.x,.52)+sin(g.a)*179*sign;
+  const y=mix(g.y,origin.y,.52)-cos(g.a)*179*sign;
+  if(i%2===0||stage>=5&&i%3===1)route.push({x,y,a:g.a,baseX:x,baseY:y,raft:true,drift:stage>=2?28:0});
+  if(stage&&i%2===1)currents.push({x,y,r:271,spin:sign});
+  route.push(g);origin=g;
+ }
+ gates=route;
+}
+function prepare(n){
+ stage=n;time=0;started=false;notice=0;
+ wind=courses[n][1]*PI/180;flow=1;
+ gates=courses[n][2].map(([x,y],i,list)=>{
+  const [ax,ay]=list[i-1]||[0,0];
+  return {x,y,a:atan2(y-ay,x-ax)};
+ });
+ currents=[];rescued=0;reef=false;
+ $('reefs').textContent='Reef sail · S';$('reefs').setAttribute('aria-pressed','false');
+ if(rescue)reliefRoute();
+ // Islands cannot block the direct route between any consecutive gates.
+ islands=[];
+ const path=[{x:0,y:0},...gates];
+ for(let j=0;j<path.length*42;j++){
+  const k=j%path.length,anchor=path[k],i=j+stage*234;
+  const x=anchor.x+noise(i+5)*1810-905,y=anchor.y+noise(i+13)*1810-905;
+  const r=42+noise(i+94)*186;
+  if(gates.some((g,m)=>segment(x,y,path[m],g)<r+221))continue;
+  if(islands.some(a=>hypot(x-a.x,y-a.y)<a.r+r+86))continue;
+  islands.push({x,y,r,id:i});
+ }
+ boats=[0,1,2,3].slice(0,fleet?4:1).map((id)=>({
+  id,x:[0,-95,95,170][id],y:[0,16,16,53][id],a:-PI/2,speed:0,target:null,gate:0,finish:0,tack:id%2?1:-1,trail:[],foam:0
+ }));
+ player=boats[0];camX=0;camY=-85;reset();
+}
+function menu(n){
+ mode='menu';rescue=false;fleet=false;prepare(n);
+ $('number').textContent='Course 0'+(n+1)+' / 08';
+ $('course').textContent=courses[n][0];
+ const record=records[n];
+ $('record').textContent=record?'Best '+fmt(record.time)+(record.place?' · '+names[record.place-1]:''):gates.length+' gates';
+ ui();
+}
+function ui(){
+ const home=mode==='menu';
+ for(const id of ['title','brand','footer','help'])$(id).hidden=!home;
+ for(const id of ['stats','race','pause'])$(id).hidden=home;
+ $('rescue').hidden=!home;$('reefs').hidden=home||!rescue;
+ $('tip').textContent=recoveries[stage]?'Rescue record · '+fmt(recoveries[stage]):'Follow the gold gates. Catch the breeze.';
+ $('rankBox').hidden=!fleet;$('overlay').hidden=true;resize();
+}
+function start(isFleet){
+ wake();mode='race';fleet=isFleet;prepare(stage);ui();
+ $('message').textContent=rescue?'Reach the raft at 7 kn or less':'Tap water or steer to start';
+ $('message').hidden=false;
+}
+function panel(state,title,score,text,button){
+ mode=state;reset();$('overlay').hidden=false;
+ $('headline').textContent=title;$('chapter').textContent=courses[stage][0]+' · '+(state==='help'?'Sailing school':rescue?'Rescue patrol':fleet?'Fleet race':'Time trial');
+ $('score').textContent=score;$('detail').textContent=text;$('action').textContent=button;
+ $('retry').hidden=state==='help';$('home').hidden=state==='help';
+}
+function pause(){
+ if(mode==='race')panel('pause','At anchor',fmt(time),rescue?'Steer inside each life ring at 7 knots or less. Tap Reef sail or press S to slow down. Unfurl the sail after pickup. Watch for cross-currents and drifting rafts.':'Tap the water to aim, or hold Port and Starboard to turn. The arrow shows where the wind is blowing. Zigzag upwind for speed.','Resume');
+ else if(mode==='pause'){mode='race';$('overlay').hidden=true}
+ else if(mode==='help')menu(stage);
+}
+function place(){
+ return 1+boats.slice(1).filter(b=>b.finish||b.gate>player.gate||b.gate===player.gate&&distance(b)<distance(player)).length;
+}
+function distance(b){
+ const g=gates[b.gate];return g?hypot(g.x-b.x,g.y-b.y):0;
+}
+function finish(){
+ if(rescue){
+  recoveries[stage]=min(recoveries[stage]||Infinity,time);
+  try{localStorage.setItem('fairwind:rescue',JSON.stringify(recoveries))}catch{}
+  pip(550,980,.25);
+  panel('finish','All crews safe',fmt(time),rescued+' rafts recovered. Best patrol '+fmt(recoveries[stage])+'.',stage===7?'All courses':'Next course');return;
+ }
+ const rank=place(),old=records[stage],best=!old||time<old.time;
+ records[stage]={time:best?time:old.time,place:fleet?min(old?.place||4,rank):old?.place||0};
+ save();pip(490,1050,.36);
+ panel('finish',fleet?names[rank-1]+' place':best?'New course record':'Course complete',fmt(time),
+  gates.length+' gates cleared. '+(best?'Your fastest crossing.':'Best '+fmt(old.time)+'.')+(fleet&&rank>1?' Try a diagonal line upwind.':''),stage===7?'All courses':'Next course');
+}
+$('trial').onclick=()=>start(false);$('fleet').onclick=()=>start(true);
+$('prev').onclick=()=>menu((stage+7)%8);$('next').onclick=()=>menu((stage+1)%8);
+$('help').onclick=()=>panel('help','Catch the wind','','Guide the blue boat through each gold gate. Tap the water to set a heading or use the arrows to turn. Your sails trim automatically. Sail diagonally into a headwind and switch sides to tack.','Got it');
+$('pause').onclick=pause;$('retry').onclick=()=>start(fleet);$('home').onclick=()=>menu(stage);
+$('action').onclick=()=>mode==='finish'?menu((stage+1)%8):pause();
+function reset(){
+ pointer=null;held={left:false,right:false};
+ for(const id of ['left','right'])$(id).classList.remove('held');
+}
+function steer(key,down){
+ if(mode!=='race')return;
+ if(down){started=true;player.target=null;wake()}
+ held[key]=down;$(key).classList.toggle('held',down);
+}
+for(const id of ['left','right']){
+ const el=$(id);el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);steer(id,true)};
+ el.onlostpointercapture=el.onpointerup=el.onpointercancel=()=>steer(id,false);
+}
+function aim(e){
+ if(pointer!==e.pointerId||mode!=='race')return;
+ const dx=(e.clientX-W*.5)/zoom+camX-player.x,dy=(e.clientY-H*.5)/zoom+camY-player.y;
+ if(hypot(dx,dy)>18)player.target=atan2(dy,dx);
+}
+$('sea').onpointerdown=e=>{
+ if(mode!=='race')return;
+ started=true;wake();pointer=e.pointerId;$('sea').setPointerCapture(pointer);aim(e);
+};
+$('sea').onpointermove=aim;
+$('sea').onlostpointercapture=()=>pointer=null;
+const controls={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
+onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(e.key==='Escape'||e.code==='KeyP'){pause();return}
+ if(mode!=='race')return;
+ if(e.code==='KeyS'||e.code==='ArrowDown')toggleSail();
+ if(e.code==='KeyR')start(fleet);
+ if(e.code==='ArrowUp'||e.code==='KeyW'||e.code==='Space'){e.preventDefault();started=true;wake()}
+ if(controls[e.code]){e.preventDefault();steer(controls[e.code],true)}
+};
+onkeyup=e=>{if(controls[e.code])steer(controls[e.code],false)};
+onblur=()=>{if(mode==='race'&&started)pause()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='race'&&started)pause()});
+function navigatorAim(b){
+ const g=gates[b.gate],direct=atan2(g.y-b.y,g.x-b.x),up=wind+PI;
+ const delta=norm(direct-up);
+ if(abs(delta)>.26&&Math.sign(delta)!==b.tack)b.tack=Math.sign(delta);
+ return abs(delta)<.54&&distance(b)>225?up+b.tack*.59:direct;
+}
+function tick(b,dt){
+ if(b.finish)return;
+ if(b.id)b.target=navigatorAim(b);
+ let turn=b.target===null?+held.right-(+held.left):clamp(norm(b.target-b.a)/(2.64*dt),-1,1);
+ b.a=norm(b.a+turn*dt*2.64);
+ const diff=abs(norm(wind-b.a));
+ // A beam reach is quickest. Upwind, each tack trades distance for boat speed.
+ const speed=(.84+.16*sin(diff))*clamp((PI-diff)*1.83,.205,1);
+ const top=b.id?132+stage*4.5-b.id*6:reef?62:205;
+ b.speed=mix(b.speed,top*speed*flow*(1-.22*abs(turn)),1-exp(-2.5*dt));
+ b.x+=cos(b.a)*b.speed*dt;b.y+=sin(b.a)*b.speed*dt;
+ if(rescue)for(const v of currents){
+  const dx=b.x-v.x,dy=b.y-v.y,d=hypot(dx,dy),k=max(0,1-d/v.r)*v.spin*dt*.5;
+  b.x-=dy*k;b.y+=dx*k;
+ }
+ for(const v of islands){
+  const dx=b.x-v.x,dy=b.y-v.y,d=hypot(dx,dy),r=v.r+19;
+  if(d>=r)continue;
+  const angle=atan2(dy,dx);
+  b.x=v.x+(r+5)*cos(angle);b.y=v.y+(r+5)*sin(angle);
+  b.speed*=.34;
+  b.a=angle+(norm(b.a-angle)>0?1.12:-1.12);
+  if(b.id)b.tack=-b.tack;
+  else{b.target=null;if(notice<=0){pip(139,73);show('Shallows · steer clear')}}
+ }
+ b.foam-=dt;if(b.foam<0){b.foam=.07;b.trail.push([b.x-cos(b.a)*30,b.y-sin(b.a)*30,b.a]);if(b.trail.length>20)b.trail.shift()}
+ const g=gates[b.gate],dx=g.x-b.x,dy=g.y-b.y;
+ // Allow a little latitude at the line so a tight tack can still round a buoy.
+ if(g.raft?distance(b)<95&&b.speed<=77:abs(dx*cos(g.a)+dy*sin(g.a))<38&&abs(dx*sin(g.a)-dy*cos(g.a))<140){
+  if(g.raft)rescued++;b.gate++;
+  if(b.gate===gates.length){b.finish=time;if(!b.id)finish();return}
+  if(!b.id){show(g.raft?'Rescued · Set full sail':'Gate '+b.gate+' cleared');pip(485,890)}
+ }else if(!b.id&&distance(b)>1230){
+  const from=gates[b.gate-1]||{x:0,y:0};
+  b.x=from.x;b.y=from.y;b.a=atan2(g.y-b.y,g.x-b.x);b.speed=0;b.target=null;b.trail=[];
+  camX=b.x;camY=b.y;show('Back on course');
+ }
+}
+function show(text){$('message').textContent=text;notice=1.2}
+function run(dt){
+ if(!started)return;
+ time+=dt;notice-=dt;
+ wind=courses[stage][1]*PI/180+.23*sin(time*.37);
+ flow=1+.08*sin(time*.57);
+ if(rescue)for(const g of gates)if(g.raft){
+  g.x=g.baseX+g.drift*sin(time*.82);g.y=g.baseY+g.drift*cos(time*.74);
+ }
+ for(const b of boats)tick(b,dt);
+ const g=gates[player.gate];
+ if(g){
+  const a=atan2(g.y-player.y,g.x-player.x);
+  const look=min(170,distance(player)*.34);
+  camX=mix(camX,player.x+cos(a)*look,1-exp(-dt*4));
+  camY=mix(camY,player.y+sin(a)*look,1-exp(-dt*4));
+ }
+}
+function hud(){
+ $('time').textContent=time.toFixed(1)+'s';$('marks').textContent=player.gate+'/'+gates.length;
+ $('rank').textContent=names[place()-1];
+ $('arrow').style.transform='rotate('+wind+'rad)';
+ $('knots').textContent=round(16*flow)+' kn';
+ $('speed').textContent=(player.speed/11).toFixed(1)+' kn';
+ const next=gates[player.gate];
+ $('nextGate').textContent=round(distance(player)/21.4)+' m to '+(next?.raft?'raft':'gate');
+ const up=abs(norm(player.a-wind))>2.77;
+ $('message').hidden=started&&notice<=0&&!up;
+ if(next?.raft&&notice<=0){
+  $('message').hidden=false;
+  $('message').textContent=!started?'Tap water to start · Rescue at ≤7 kn':distance(player)<251&&!reef?'Reef sail now · ≤7 kn':'Orange raft · Rescue at ≤7 kn';
+  return;
+ }
+ if(started&&notice<=0&&up)$('message').textContent='Headwind · zigzag to tack';
+}
+function resize(){
+ W=innerWidth;H=innerHeight;
+ const dpr=min(devicePixelRatio||1,2);
+ $('sea').width=W*dpr;$('sea').height=H*dpr;
+ c.setTransform(dpr,0,0,dpr,0,0);c.lineJoin=c.lineCap='round';
+ bg=c.createLinearGradient(0,0,W,H);
+ bg.addColorStop(0,'#115f83');bg.addColorStop(1,'#1999a7');
+ zoom=mode==='menu'?min(W/615,H/484):min(W/780,H/765,1.45);
+}
+function disk(col,x,y,r,w=0){
+ c.beginPath();c.arc(x,y,r,0,tau);
+ if(w){c.strokeStyle=col;c.lineWidth=w;c.stroke()}else{c.fillStyle=col;c.fill()}
+}
+function drawPath(pts){
+ c.beginPath();c.moveTo(pts[0],pts[1]);
+ for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+}
+function poly(col,...pts){drawPath(pts);c.fillStyle=col;c.fill()}
+function line(col,w,...pts){drawPath(pts);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function oval(col,x,y,w,h,a=0){c.beginPath();c.ellipse(x,y,w,h,a,0,tau);c.fillStyle=col;c.fill()}
+function palm(x,y,size,a){
+ c.save();c.translate(x,y);c.scale(size,size);c.rotate(a);
+ oval('#27634155',8,9,28,23);
+ disk('#796145',0,0,5);
+ for(let j=0;j<7;j++){
+  c.rotate(.91);
+  poly('#167959',-2,0,14,-10,27,-7,35,2,21,-1,19,4);
+  poly('#68b957',0,-1,14,-10,27,-7,34,1,19,-5);
+ }
+ disk('#efc051',1,-1,4);c.restore();
+}
+function island(v){
+ const {x,y,r,id}=v;
+ c.save();c.translate(x,y);
+ for(const [pad,col] of [[82,'#16c7ba47'],[51,'#40e2c867'],[26,'#91eed999'],[7,'#fffde4'],[0,'#f6d688'],[-17,'#ffe9a7'],[-34,'#9bca62'],[-44,'#6eb967']]){
+  if(r+pad<=15)continue;
+  const p=[];
+  for(let j=0;j<50;j++){
+   const a=j*tau/49,s=(r+pad)*(1+.04*sin(5*a+id)+.025*sin(a*9));
+   p.push(s*cos(a),s*sin(a));
+  }
+  poly(col,...p);
+ }
+ for(let j=0;j<r/8;j++){
+  const a=noise(id+j)*tau,d=r-8-noise(id+j+20)*17;
+  oval('#b49559',d*cos(a),d*sin(a),8,5,a);
+  oval('#fff5be',d*cos(a)-2,d*sin(a)-2,6,4,a);
+ }
+ for(let j=0;j<r/15;j++){
+  const a=noise(id+j*3)*tau,d=noise(id*3+j)*(r-42);
+  palm(cos(a)*d,sin(a)*d,.68+noise(id+j)*.63,a);
+ }
+ if(r>125&&id%2===0){
+  oval('#2342536b',21,17,52,22,.6);disk('#e0b776',0,0,39);disk(paper,0,0,32);
+  disk('#bc4335',0,0,28);disk(ink,-4,-6,21);disk(paper,-5,-7,18);
+  disk('#e85c3a',-7,-9,14);disk('#ffeac4',-11,-12,5);
+ }
+ c.restore();
+}
+function yacht(b,hero=false){
+ const col=team[b.id],trim=sin(wind-b.a)>.01?1:-1;
+ if(b.trail.length>1)for(let i=0;i<b.trail.length;i++){
+  const [x,y,a]=b.trail[i],u=i/b.trail.length;
+  c.globalAlpha=u*.62;
+  for(const side of [-1,1])oval(paper,x+side*sin(a)*(48-u*32),y-side*cos(a)*(48-u*32),11,3,a);
+ }
+ c.globalAlpha=1;
+ c.save();c.translate(b.x,b.y);c.rotate(b.a);
+ if(hero)c.scale(1.72,1.72);
+ for(const s of [-1,1]){
+  const distance=hero?134:34;
+  line('#dcfffc88',3,34,0,4,17*s,-38,21*s,-distance,(hero?49:28)*s);
+  if(hero)for(let j=0;j<20;j++){
+   const t=(j/20+clock*.37)%1;
+   oval('#cafffda8',-41-t*118,(20+t*31+noise(j)*11)*s,7,1.5,-s*.24);
+  }
+ }
+ oval('#07375055',-6,6,47,23,.03);
+ poly(ink,-40,-15,3,-19,29,-12,51,0,29,12,3,19,-40,15);
+ poly(paper,-38,-13,7,-17,32,-9,48,0,32,9,7,17,-38,13);
+ poly('#da9858',-35,-10,12,-13,40,0,12,13,-35,10);
+ line('#fff1d7',1,-33,0,34,0);
+ for(let k=-1;k<=1;k++)line('#ffe0b0',1,-33,k*6,20,k*6);
+ line(col,4,-38,-10,-38,10);
+ c.scale(1,trim);
+ line(ink,1.5,-37,13,6,0,43,0);
+ poly('#233a5e5c',12,3,-26,39,-10,6);
+ poly('#d5eef2',7,0,-25,35,-29,3);
+ poly(paper,7,0,-24,32,-15,9);
+ poly(col,-25,35,-29,3,-21,3,-17,26);
+ poly('#71cde4',-19,3,-16,25,-12,21,-15,3);
+ poly(paper,43,0,10,21,10,-2);
+ poly(col,37,0,10,10,10,5);
+ disk(ink,7,0,3.5);disk(sun,6,-1,2);
+ c.restore();
+}
+function gate(g,i){
+ if(g.raft){
+  c.save();c.translate(g.x,g.y);
+  disk('#fb9b672e',0,0,94);disk('#fffede',0,0,94,4);
+  for(let a=0;a<8;a++){c.rotate(PI/4);line(a%2?'#ff6944':paper,15,0,-89,0,-95)}
+  c.rotate(.2*sin(clock*2));oval('#0a3549bb',4,8,55,36);oval('#ff7e3f',0,0,53,34);oval('#173b4d',0,0,39,21);
+  for(let k of [-16,16]){disk(sun,k,0,17);disk('#ac6f44',k,-3,10)}
+  line(paper,6,3,-17,3,-70);poly('#ff542b',3,-70,51,-56,3,-42);
+  c.restore();return;
+ }
+ const color=i===player.gate?sun:paper;
+ c.save();c.translate(g.x,g.y);c.rotate(g.a);
+ c.globalAlpha=i===player.gate?1:.57;
+ line('#fff9c752',19,0,-144,0,144);
+ c.setLineDash([13,10]);line(color,5,0,-137,0,137);c.setLineDash([]);
+ for(const s of [-1,1]){
+  const y=s*145+sin(clock*2.6)*2;
+  disk('#0c465672',4,y+6,24);disk(ink,0,y,21);disk(color,0,y,18);disk(paper,-2,y-2,12);
+  disk('#ed7434',-3,y-3,8);
+  disk('#e4faff85',0,y,27+sin(clock*3),2);
+ }
+ c.restore();
+}
+function pointerArrow(g){
+ const a=atan2(g.y-player.y,g.x-player.x),dx=cos(a),dy=sin(a);
+ if(distance(player)<128)return;
+ c.save();c.translate(player.x+dx*101,player.y+dy*101);c.rotate(a);
+ poly(ink,28,0,-17,-24,-7,0,-17,24);poly(sun,23,0,-11,-17,-4,0,-11,17);c.restore();
+}
+function chart(){
+ const x=12,y=85,w=min(128,W*.22),h=w*.8;
+ if(H<500)return;
+ const all=[{x:0,y:0},...gates],xs=all.map(p=>p.x),ys=all.map(p=>p.y),x0=min(...xs),y0=min(...ys);
+ const s=min((w-20)/(max(...xs)-x0),(h-20)/(max(...ys)-y0));
+ const X=p=>x+10+(p.x-x0)*s,Y=p=>y+10+(p.y-y0)*s;
+ c.beginPath();c.roundRect(x,y,w,h,13);c.fillStyle='#073951bf';c.fill();
+ c.save();c.clip();
+ line('#e5fff3ad',1.8,...all.flatMap(p=>[X(p),Y(p)]));
+ gates.forEach((g,i)=>disk(i===player.gate?sun:paper,X(g),Y(g),i===player.gate?4.3:2.5));
+ for(const b of [...boats].reverse()){
+  disk(paper,X(b),Y(b),4.5);disk(team[b.id],X(b),Y(b),3.4);
+ }
+ c.restore();
+}
+function draw(){
+ const home=mode==='menu'||mode==='help';
+ c.fillStyle=bg;c.fillRect(0,0,W,H);
+ c.save();c.translate(W/2,H/2);c.scale(zoom,zoom);
+ if(!home)c.translate(-camX,-camY);
+ const x=home?0:camX,y=home?0:camY,w=W/zoom,h=H/zoom;
+ for(let i=floor((x-w/2)/76)-1;i<=(x+w/2)/76+1;i++)for(let j=floor((y-h/2)/61)-1;j<=(y+h/2)/61+1;j++){
+  const n=i*127+j,v=noise(n);
+  const xx=i*76+v*66+sin(clock+v*8)*9,yy=j*61+noise(n+15)*52;
+  oval('#a1f1ee44',xx,yy,6+noise(n+7)*20,1.7,wind*.35);
+  oval('#69cdd84a',xx+24,yy-9,12,4,wind*.35);
+ }
+ if(home){
+  island({x:-w*.45,y:-h*.18,r:min(181,h*.23),id:stage+4});
+  island({x:w*.44,y:h*.11,r:min(140,h*.21),id:8+stage});
+  island({x:w*.34,y:-h*.49,r:h*.105,id:14});
+  yacht({x:0,y:-9+sin(clock*1.4)*3,a:-.7+.04*sin(clock),id:0,trail:[]},true);
+ }else{
+  for(const v of currents){
+   c.save();c.translate(v.x,v.y);c.rotate(clock*v.spin*.64);
+   disk('#025a8777',0,0,v.r);
+   for(let m=0;m<8;m++){
+    c.rotate(PI*.25);line('#b7f8ff96',5,155,0,143,v.spin*55,110,v.spin*96);
+    line('#96fdedaa',4,109,v.spin*72,110,v.spin*96,133,v.spin*92);
+   }
+   c.restore();
+  }
+  for(const v of islands)if(abs(v.x-x)<w*.5+v.r+85&&abs(v.y-y)<h*.5+v.r+85)island(v);
+  const g=gates[player.gate];
+  if(g){
+   c.setLineDash([9,20]);line('#ffec9aa6',4,player.x,player.y,g.x,g.y);c.setLineDash([]);
+   if(gates[player.gate+1]){
+    const next=gates[player.gate+1];
+    c.setLineDash([7,19]);line('#ffffff83',4,g.x,g.y,next.x,next.y);c.setLineDash([]);
+    gate(next,player.gate+1);
+   }
+   gate(g,player.gate);pointerArrow(g);
+  }
+  for(let i=boats.length-1;i>=0;i--)yacht(boats[i]);
+ }
+ c.restore();if(!home)chart();
+}
+let last=0,carry=0;
+function frame(ms){
+ const dt=min(.085,(ms-last)/1000);last=ms;
+ if(mode==='race'){
+  carry+=dt;
+  while(carry>=1/90&&mode==='race'){run(1/90);carry-=1/90}
+  hud();
+ }
+ if(mode==='menu'||mode==='race')clock+=dt;
+ draw();requestAnimationFrame(frame);
+}
+onresize=resize;menu(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
