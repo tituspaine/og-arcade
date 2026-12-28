@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2942">
+<title>Frost Ferry · OG Games</title>
+<style>
+:root{color-scheme:dark;--base:#0b2942;--glint:#8ef6e7;--rule:#e2f2ff2c;--size:min(94vw,54vh,660px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body{background:radial-gradient(ellipse at 76% 25%,#8ef6e718,transparent 74%),var(--base);color:#f7faff;font:15px/1.42 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+main{display:grid;position:relative;grid-template-columns:1fr;margin:auto;align-content:center;min-height:100vh;min-height:100dvh;width:min(94%,660px);gap:clamp(13px,2.3vh,33px);padding:max(12px,env(safe-area-inset-top)) 0 max(15px,env(safe-area-inset-bottom))}
+header,#step,#nav,#buttons{display:flex;align-items:center;gap:8px}
+header>div{margin-right:auto;color:#ffffffd6;font-weight:850;font-size:13px;letter-spacing:.05em;display:flex;align-items:center;gap:9px}
+header>div svg{color:var(--glint);width:30px;height:30px}
+button{color:inherit;cursor:pointer;min-height:44px;min-width:44px;font:inherit;font-weight:740;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:4px 10px;border:1px solid var(--rule);border-radius:14px;background:#e7efff0a;touch-action:manipulation}
+button:hover:not(:disabled){background-color:#ffffff19}
+button:focus-visible{outline:3px solid var(--glint);outline-offset:2px}
+button:active,.held{transform:translateY(2px);border-color:var(--glint)}
+button:disabled{opacity:.3;cursor:default}
+svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2;width:20px;height:20px}
+#mute[aria-pressed=true] .off,#mute[aria-pressed=false] .on{display:none}
+#text{display:grid;gap:9px}
+h1{font:bold clamp(34px,9vw,50px) Georgia,serif;letter-spacing:-.055em;text-transform:none;text-shadow:0 .055em #8ef6e735;line-height:.96}
+h1 span{color:var(--glint)}
+#scene{position:relative;align-self:center;justify-self:center;width:var(--size);height:var(--size);background:var(--base);border-radius:5.5%;isolation:isolate;overflow:hidden;box-shadow:0 16px 44px #0004}
+#scene:after{position:absolute;inset:0;content:"";pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #efffff4f}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#step{justify-content:space-between}
+.label,#readout,#stars{font:750 12px/1.35 ui-monospace,monospace;letter-spacing:.085em;text-transform:uppercase;color:var(--glint)}
+#stars{font-size:12px;letter-spacing:0}
+p{font-size:15px;text-wrap:pretty;color:#e2e7f3}
+#level{font-size:21px;font-weight:800;letter-spacing:-.035em}
+#readout{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#0002;padding:10px 12px;border-radius:12px;font-size:13px;color:white;font-variant-numeric:tabular-nums}
+#readout span:nth-child(2){color:var(--glint)}
+#lower{display:grid;gap:12px;text-align:center}
+#nav{justify-content:space-between}
+#nav button{width:53px;height:47px}
+#record{font-size:14px;font-weight:680;color:#e5efff}
+.primary{background:var(--glint);color:var(--base);min-height:52px;font-size:17px;box-shadow:inset 0 -3px #0002;font-weight:900}
+.primary:hover:not(:disabled){background:var(--glint);filter:brightness(1.12)}
+#buttons{touch-action:none;gap:7px}
+#buttons button{touch-action:none;min-height:59px;background:#e5f5ff12;box-shadow:inset 0 -3px #0004;flex:1;font-size:15px;padding:0 6px}
+#buttons button[data-k=a]{min-width:32%;background:var(--glint);color:var(--base)}
+#buttons svg{width:25px;height:25px;stroke-width:2.4}
+#help{font-size:13px;color:#cddff0;line-height:1.35;text-wrap:balance}
+#overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:safe center;justify-content:center;backdrop-filter:blur(6px);z-index:4;overflow:auto;padding:15px}
+#card{width:min(100%,395px);margin:auto;padding:26px;border-radius:25px;background:linear-gradient(135deg,#8ef6e716,transparent 75%),var(--base);border:1px solid var(--rule);box-shadow:0 25px 60px #0008;display:grid;gap:15px;text-align:center}
+h2{font-size:32px;letter-spacing:-.045em;line-height:1.04}
+#caption{white-space:pre-line;text-wrap:balance}
+#choices{display:grid;gap:10px}
+#feedback{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font-weight:780;font-size:clamp(12px,2vw,17px);background:#061029df;padding:7px 16px;border-radius:20px;max-width:94%;white-space:nowrap;pointer-events:none}
+@media(min-aspect-ratio:6/5){
+ :root{--size:min(54vw,88vh,740px)}
+ main{width:100%;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));grid-template-columns:min(36vw,375px) var(--size);column-gap:min(6vw,90px);row-gap:min(5.8vh,60px)}
+ header,#text,#lower{grid-column:1}
+ header{align-self:end}#text{align-self:center;gap:15px}#lower{align-self:start}
+ #scene{grid-column:2;grid-row:1/4}
+ h1{font-size:min(5.3vw,65px)}h1 span{display:block}
+ #level{font-size:25px}
+}
+@media(max-height:700px){
+ main{row-gap:9px;padding-block:8px}#text,#lower{gap:7px}
+ p{font-size:14px}#level{font-size:18px}
+ #nav button{height:42px}#buttons button{min-height:48px}#help{font-size:12px}
+}
+@media(max-height:680px) and (max-aspect-ratio:6/5){
+ :root{--size:min(93vw,calc(100dvh - 308px))}#text{gap:4px}
+ #level{font-size:17px}h1{font-size:32px}#objective{font-size:13px;line-height:1.25}
+}
+@media(max-height:550px) and (min-aspect-ratio:6/5){
+ :root{--size:min(50vw,94vh)}
+ main{column-gap:3vw;grid-template-columns:43vw var(--size);row-gap:7px}
+ header>div{font-size:11px;gap:6px}header>div svg{width:23px}
+ h1{font-size:min(5vw,8vh)}h1 span{display:inline}
+ #level{font-size:17px}#text{gap:5px}p{font-size:13px}#nav button{min-height:38px;height:38px}
+ #buttons button{min-width:0;min-height:44px}#help{font-size:11px}
+ #readout{padding:6px;font-size:11px}
+ #card{padding:15px;width:min(100%,490px);gap:11px}#choices{grid-auto-flow:column;grid-auto-columns:1fr}#choices button{font-size:14px}
+}
+@media(max-width:380px){#buttons button{font-size:13px}#stars{font-size:11px}}
+</style>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="description" content="Navigate an icebreaker through drifting floes, collect stranded explorers and return them to the dock.">
+<link rel="author" href="https://og-frost-ferry.tituspainework.workers.dev/source/">
+<script src="/install.js" defer></script>
+</head>
+<body>
+<main>
+ <header>
+  <div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12l7 12-7 12H10L3 16zM10 4l6 12 6-12M3 16h26M10 28l6-12 6 12"/></svg>OG GAMES</div>
+  <button id="mute" aria-label="Sound effects"><svg viewBox="0 0 24 24"><path d="M10 4 5 9H2v6h3l5 5Z"/><path class="on" d="M15 8q4 4 0 8m4-11q7 7 0 14"/><path class="off" d="M16 9 6 6m0-6-6 6"/></svg></button>
+  <button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg></button>
+ </header>
+ <section id="text">
+  <div id="step"><span class="label" id="progress"></span><span id="stars"></span></div>
+  <h1>Frost <span>Ferry</span></h1>
+  <div id="level"></div>
+  <p id="objective"></p>
+ </section>
+ <div id="scene"><canvas id="board" aria-label="Navigate an icebreaker through drifting floes, collect stranded explorers and return them to the dock."></canvas><div id="feedback" hidden></div></div>
+ <section id="lower">
+  <div id="readout" hidden></div>
+  <div id="nav"><button id="prev" aria-label="Previous level"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <span id="record"></span>
+  <button id="next" aria-label="Next level"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  <button id="play" class="primary">Play<svg viewBox="0 0 24 24"><path stroke-width="3" d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+  <div id="buttons" hidden></div><div id="help" hidden></div>
+ </section>
+</main>
+<div id="overlay" hidden><div role="dialog" aria-modal="true" aria-labelledby="heading" id="card">
+ <div class="label" id="tag"></div><h2 id="heading"></h2><p id="caption"></p><div id="choices"></div>
+</div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('board'),c=canvas.getContext('2d',{alpha:false});
+const sky=document.createElement('canvas'),bg=sky.getContext('2d');sky.width=sky.height=900;
+const accent='#8ef6e7',night='#0b2942',white='#fff8e5',red='#ff7057',mint='#79ffcb',gold='#ffd35f';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos;
+const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const mix=(a,b,t)=>a+(b-a)*t;
+const angle=(a,b)=>Math.atan2(sin(a-b),cos(a-b));
+let seed=701;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+const key='ogg.frost-ferry.v1';
+let progress={best:[],last:0,sound:true},audio;
+try{const v=JSON.parse(localStorage.getItem(key));if(Array.isArray(v?.best))progress=v}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(progress))}catch{}}
+function tone(hz=320,end=1.5,d=.12,v=.043){
+ if(!progress.sound)return;
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+  const o=audio.createOscillator(),a=audio.createGain(),t=audio.currentTime;
+  o.type='triangle';o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(hz*end,t+d);
+  a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(a);a.connect(audio.destination);o.start();o.stop(t+d)
+ }catch{}
+}
+function circle(x,y,r,col,w=0,g=c){
+ g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU);
+ if(w){g.strokeStyle=col;g.lineWidth=w;g.stroke()}else{g.fillStyle=col;g.fill()}
+}
+function box(x,y,w,h,col,r=0,g=c){
+ g.fillStyle=col;
+ if(r){g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}else g.fillRect(x,y,w,h)
+}
+function path(g,fill,col,w,pts){
+ g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);
+ if(fill){g.closePath();g.fillStyle=col;g.fill()}else{g.strokeStyle=col;g.lineWidth=w;g.stroke()}
+}
+function poly(col,...p){path(c,true,col,0,p)}
+function line(col,w,...p){path(c,false,col,w,p)}
+function glow(x,y,r,col,g=c){
+ const grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,col);grad.addColorStop(1,col.slice(0,7)+'00');circle(x,y,r,grad,0,g)
+}
+function text(s,x,y,size=16,col=white){
+ c.textAlign='center';c.textBaseline='middle';c.font='800 '+size+'px system-ui,sans-serif';c.fillStyle=col;c.fillText(s,x,y)
+}
+function star(x,y,r,col=gold){
+ const pts=[];for(let i=0;i<10;i++){const a=i*PI/5-PI/2,w=i%2?r*.48:r;pts.push(x+w*cos(a),y+w*sin(a))}poly(col,...pts)
+}
+function local(x,y,a=0,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)}
+function stripe(x,y,w,h,t,col){
+ box(x,y,w,h,'#071322cf',h/2);box(x+2,y+2,Math.max(0,(w-4)*limit(t,0,1)),h-4,col,h/2)
+}
+let mode='menu',L=0,T=0,clock=0,parts=[],toast=0;
+const keys=new Set(),touch=new Map();
+const held=k=>keys.has(k)||[...touch.values()].includes(k);
+const horiz=()=>Number(held('r'))-Number(held('l'));
+const vert=()=>Number(held('d'))-Number(held('u'));
+function burst(x,y,col=accent,n=13,s=110){
+ if(reduced)return;
+ for(let i=0;i<n;i++){
+  const a=Math.random()*TAU,v=Math.random()*s;
+  parts.push({x,y,dx:cos(a)*v,dy:sin(a)*v,t:.28+Math.random()*.38,col})
+ }
+}
+function note(s,t=1.2){$('feedback').textContent=s;$('feedback').hidden=false;toast=t}
+function info(...stats){
+ const layer=$('readout');
+ if(stats.length!==layer.childElementCount)layer.replaceChildren(...stats.map(()=>document.createElement('span')));
+ stats.forEach((s,i)=>{if(layer.children[i].textContent!==s)layer.children[i].textContent=s})
+}
+function background(){
+ seed=13768+L*177;
+ const g=bg;g.setTransform(1.5,0,0,1.5,0,0);
+ const grad=g.createLinearGradient(0,0,0,600);
+ const stops=["#155884", "#73c2dd", "#ccf5ff"];stops.forEach((col,i)=>grad.addColorStop(i/(stops.length-1),col));
+ box(0,0,600,600,grad,0,g);
+ const shape=(col,...pts)=>path(g,true,col,0,pts);
+ 
+ const sx=410+cos(L*2.6)*112,sy=125+30*sin(L*4.62);
+ glow(sx,sy,210,accent+'a6',g);circle(sx,sy,60,'#ffe8a5',0,g);
+ for(let i=0;i<33;i++)box(random()*620-35,random()*260,random()*77,1+random()*4,'#ffe9bc30',2,g);
+
+ const water=g.createLinearGradient(0,304,0,600);
+ water.addColorStop(0,stops[0]);water.addColorStop(1,night);
+ box(0,304,600,296,water,0,g);
+ for(let i=0;i<550;i++){
+  const x=random()*600,y=304+random()*296;
+  box(x,y,4+random()*(y-280)*.24,1+random()*2,Math.abs(x-sx)<random()*90?accent+'92':'#e4fff433',1,g)
+ }
+
+ for(let i=0;i<7400;i++)box(random()*600,random()*600,random()*2.2,.9,i%2?'#f4ffd30a':'#00051a0d',0,g)
+}
+const game=(()=>{
+const levels=[
+ ["First rescue", "Sail to the orange tents and return to the green harbor with all explorers."],
+ ["Pack ice", "Use Break near a cracked blue floe to smash through it. Solid ice stops your hull."],
+ ["The squeeze", "Solid floes drift sideways. Wait for an opening or steer around them."],
+ ["Supply run", "Collect a gold supply crate before taking anyone aboard."],
+ ["Ice shelf", "A full cabin slows the ship. Ferry two passengers at a time."],
+ ["Polar tide", "Watch the current bend your route. Sail against it to dock."],
+ ["Cold watch", "Rescue the expedition before nightfall. Break ice to cut across the channel."],
+ ["Northern crossing", "Open the pack, bring supplies and deliver four survivors in two trips."]
+];
+let boat,dock,rafts,ice,aboard,rescued,cool,food,tide,deadline,limitLoad;
+function init(){
+ boat={x:296,y:532,a:0};dock={x:296,y:532};aboard=rescued=cool=0;
+ food=[3,7].includes(L)?{x:108,y:452}:null;
+ tide=L===5||L===7;deadline=L>=6?76:135;limitLoad=L===4||L===7?2:5;
+ rafts=[[76,80],[489,105],[94,250],[492,306]].slice(0,L<2?2:L<5?3:4).map(([x,y])=>({x,y}));
+ ice=[];
+ for(let row=0;row<(L===0?1:2);row++)for(let k=0;k<5;k++){
+  if(k===(row?3:1)||L===0&&k===2)continue;
+  const x=68+113*k;
+  ice.push({x,y:row?172:376,origin:x,r:37+(k%2)*4,thin:L>0&&(k+row)%2===0,drift:[2,6,7].includes(L)})
+ }
+}
+function press(k){
+ if(k!=='a'||cool>0)return;
+ cool=.6;tone(226,.32);burst(boat.x,boat.y,mint);
+ ice=ice.filter(q=>{if(!q.thin||dist(boat,q)>105)return true;burst(q.x,q.y,white,21);return false})
+}
+function step(dt){
+ cool-=dt;
+ const u=horiz(),v=vert(),speed=(156-aboard*13)/Math.max(1,Math.hypot(u,v));
+ if(u||v)boat.a=Math.atan2(u,-v);
+ boat.x+=dt*(u*speed+(tide?36*sin(T*1.37):0));boat.y+=dt*v*speed;
+ for(const o of ice){
+  if(o.drift)o.x=o.origin+34*sin(T*1.4+o.y);
+  if(dist(o,boat)<o.r+17){
+   const a=Math.atan2(boat.y-o.y,boat.x-o.x);
+   boat.x=o.x+(o.r+17)*cos(a);boat.y=o.y+(o.r+17)*sin(a)
+  }
+ }
+ boat.x=limit(boat.x,24,576);boat.y=limit(boat.y,27,570);
+ if(food&&dist(boat,food)<39){food=null;tone();note('Supplies aboard')}
+ for(const raft of rafts)if(!raft.got&&dist(boat,raft)<37){
+  if(food){note('Collect the gold crate first');break}
+  if(aboard>=limitLoad){note('Cabin full. Return to port');break}
+  raft.got=true;aboard++;tone(460,1.62);burst(raft.x,raft.y,accent)
+ }
+ if(dist(boat,dock)<44&&aboard){
+  rescued+=aboard;aboard=0;burst(dock.x,dock.y,mint);tone(310,2.4);
+  if(rescued===rafts.length){win((deadline-T)*5);return}
+ }
+ if(T>=deadline)lose('The ice closed in. Take a shortcut by breaking the blue ice.')
+}
+function draw(){
+ box(0,0,600,600,'#083b68e1');
+ for(let i=0;i<136;i++){const x=(21*i+43*cos(i+clock*.4)+700)%600,y=i*53%600;line('#7be0ed46',2,x,y,x+12+i%18,y)}
+ glow(296,532,68,'#74ff969c');circle(296,532,42,mint,3);
+ for(let d of [-1,1]){box(294+d*57,509,11,91,'#bb9268',3);circle(300+d*57,516,6,gold)}
+ for(const q of ice){
+  local(q.x,q.y,q.origin, q.r/37);
+  poly('#4588ad',-44,14,-11,-34,20,-37,44,3,26,38,-27,33);
+  poly(q.thin?'#79dbed':white,-41,8,-13,-37,14,-41,42,-7,25,27,-24,31);
+  if(q.thin)line('#115778',5,8,-36,-12,-10,3,1,-14,28);else poly('#bbdeea',-37,7,-3,-26,-14,12,20,23,-23,29);
+  c.restore()
+ }
+ for(const q of rafts)if(!q.got){
+  local(q.x,q.y);circle(0,0,32,'#e4f4ff');poly('#fe9a37',-29,12,-7,-28,13,-20,30,12);poly(night,-17,12,-6,-12,2,12);
+  line(red,4,21,-28,21,8);poly(red,21,-31,39,-26,21,-21);c.restore()
+ }
+ if(food){box(food.x-19,food.y-19,38,38,gold,6);text('+',food.x,food.y,29,night)}
+ local(boat.x,boat.y,boat.a);
+ if(cool>.3)circle(0,0,105*(.6-cool)/.3,white,2);
+ for(let s of [-1,1])line('#bcffffae',4,12*s,4,22*s,36,31*s,50);
+ poly('#ff563d',0,-34,16,-12,17,25,-17,25,-16,-12);
+ box(-13,-12,26,27,white,5);box(-10,-8,20,10,night,3);box(-6,7,12,12,red);c.restore()
+}
+function hud(){info('Safe '+rescued+'/'+rafts.length,'Aboard '+aboard,Math.ceil(deadline-T)+'s')}
+return {init,step,draw,hud,press,levels,get nav(){return {boat,dock,rafts,food,ice,aboard,limitLoad}}}
+})();
+
+const stages=game.levels.length,help='Steer with arrows or touch controls. Space or the action button breaks thin ice.';
+const clear=()=>{keys.clear();touch.clear();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))};
+function select(n,playing=false){
+ mode=playing?'play':'menu';clear();T=toast=0;parts=[];L=(n+stages)%stages;progress.last=L;save();
+ $('overlay').hidden=$('feedback').hidden=true;document.querySelector('main').inert=false;
+ for(const id of ['buttons','pause','readout','help'])$(id).hidden=!playing;
+ $('play').hidden=$('nav').hidden=document.querySelector('h1').hidden=playing;
+ $('progress').textContent='Passage '+String(L+1).padStart(2,'0')+' / '+stages;
+ $('stars').textContent=progress.best.filter(Boolean).length+' cleared';
+ $('objective').textContent=game.levels[L][1];
+ $('level').textContent=game.levels[L][0];$('record').textContent=progress.best[L]?'Best '+progress.best[L].toLocaleString():'Choose a passage';
+ $('help').textContent=help;
+ background();game.init();resize();game.hud();if(playing)tone(240,1.9,.18)
+}
+function play(){select(L,true)}
+function menu(){select(L)}
+function popup(state,title,caption,actions){
+ mode=state;clear();document.querySelector('main').inert=true;
+ $('overlay').hidden=false;$('tag').textContent=game.levels[L][0];$('heading').textContent=title;$('caption').textContent=caption;
+ const choices=$('choices');choices.replaceChildren();
+ for(const [name,run] of actions){
+  const b=document.createElement('button');b.textContent=name;
+  if(!choices.childElementCount)b.className='primary';b.onclick=run;choices.append(b)
+ }
+ choices.firstChild.focus({preventScroll:true})
+}
+function win(bonus=0){
+ if(mode!=='play')return;
+ const score=Math.max(100,Math.round(2500+bonus-T*10)),old=progress.best[L]||0;
+ progress.best[L]=Math.max(score,old);save();tone(420,2.4,.5);
+ const last=progress.best.filter(Boolean).length===stages;
+ const next=Array.from({length:stages},(_,i)=>(L+1+i)%stages).find(i=>!progress.best[i]);
+ popup('win',last?'Campaign complete':'Passage clear',
+  (last?'All '+stages+' passages cleared. ':'')+score.toLocaleString()+' points'+(score>old?'  ·  New best':'')+'\n'+T.toFixed(1)+' seconds',
+  last?[['Passage select',menu],['Play again',play]]:[['Next passage',()=>select(next,true)],['Replay',play],['Passages',menu]])
+}
+function lose(why){
+ if(mode!=='play')return;
+ tone(178,.2,.54,.09);popup('lose','Icebound',why,[['Try again',play],['Passages',menu]])
+}
+function pause(){
+ if(mode==='paused'){
+  $('overlay').hidden=true;document.querySelector('main').inert=false;mode='play';return
+ }
+ if(mode==='play')popup('paused','Paused',help+'\n\n'+game.levels[L][1],[['Resume',pause],['Restart',play],['Passages',menu]])
+}
+$('play').onclick=play;$('prev').onclick=()=>select(L-1);$('next').onclick=()=>select(L+1);
+$('pause').onclick=pause;$('mute').setAttribute('aria-pressed',progress.sound);
+$('mute').onclick=()=>{progress.sound=!progress.sound;$('mute').setAttribute('aria-pressed',progress.sound);save();tone()};
+function press(k){if(mode==='play')game.press?.(k)}
+const dir={l:'left',r:'right',u:'up',d:'down',a:'Break'};
+for(const k of 'lruda'){
+ const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',dir[k]);
+ if(k==='a')b.textContent=dir.a;
+ else b.innerHTML='<svg viewBox="0 0 24 24" style="transform:rotate('+('rdlu'.indexOf(k)*90)+'deg)"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>';
+ b.onpointerdown=e=>{
+  e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('held');touch.set(e.pointerId,k);press(k)
+ };
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{touch.delete(e.pointerId);b.classList.remove('held')};
+ b.onclick=e=>{if(!e.detail)press(k)};$('buttons').append(b)
+}
+function point(e,down){
+ if(mode!=='play')return;
+ const r=canvas.getBoundingClientRect();
+ game.touch?.((e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height,down,e)
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);point(e,true)};
+canvas.onpointermove=e=>point(e,false);
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{touch.delete(e.pointerId);game.release?.()};
+const map={a:'l',d:'r',w:'u',s:'d',arrowleft:'l',arrowright:'r',arrowup:'u',arrowdown:'d',' ':'a',x:'a'};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ const k=e.key.toLowerCase(),v=map[k];
+ if(mode==='play'&&v){e.preventDefault();if(!e.repeat){keys.add(v);press(v)}return}
+ if(e.repeat)return;
+ if(k==='escape'||k==='p')pause();
+ else if(k==='m')$('mute').click();
+ else if(k==='r'&&mode!=='menu')play();
+ else if(mode==='menu'){
+  if(v==='l'||v==='r'){select(L+(v==='l'?-1:1));e.preventDefault()}
+  if((k===' '||k==='enter')&&document.activeElement.tagName!=='BUTTON'){play();e.preventDefault()}
+ }
+});
+document.addEventListener('keyup',e=>keys.delete(map[e.key.toLowerCase()]));
+function away(){clear();if(mode==='play')pause()}
+window.addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
+function resize(){
+ const w=Math.min(1500,Math.max(650,Math.ceil(canvas.clientWidth*devicePixelRatio)));
+ if(canvas.width!==w){canvas.width=canvas.height=w;c.setTransform(w/600,0,0,w/600,0,0)}
+ draw()
+}
+function draw(){
+ c.drawImage(sky,0,0,600,600);c.save();c.lineJoin=c.lineCap='round';game.draw();c.restore();
+ for(const p of parts){c.globalAlpha=limit(p.t*3,0,1);circle(p.x,p.y,p.t*6,p.col)}
+ c.globalAlpha=1
+}
+function step(dt){
+ if(mode!=='play')return;
+ T+=dt;if(toast>0&&(toast-=dt)<=0)$('feedback').hidden=true;
+ for(const p of parts){p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=110*dt;p.t-=dt}
+ parts=parts.filter(p=>p.t>0);game.step(dt)
+}
+let stamp=0;
+function frame(t){
+ const dt=Math.min(.07,(t-stamp)*.001);stamp=t;
+ if(!reduced)clock+=dt;
+ if(mode==='play'){
+  for(let d=dt;d>0;d-=1/100)step(Math.min(d,1/100));
+  game.hud();draw()
+ }else if(mode==='menu'&&!reduced)draw();
+ requestAnimationFrame(frame)
+}
+select(limit(progress.last||0,0,stages-1));
+window.addEventListener('resize',resize);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
