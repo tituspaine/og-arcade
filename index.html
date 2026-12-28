@@ -67,7 +67,7 @@ dialog button{width:100%;margin-top:10px}
  .stats{font-size:12px;padding-bottom:7px;margin-bottom:8px}
  button{min-height:38px;padding:6px 9px}.grid{gap:7px}.block{padding:10px}
 }
-@media(orientation:landscape) and (min-width:601px) and (max-height:645px){
+@media(orientation:landscape) and (min-width:521px) and (max-height:645px){
  main{padding:5px 0 9px;width:96vw}header{padding:0 1px 6px}h1{font-size:24px}
  .deck{border-radius:18px;grid-template-columns:.9fr 1.1fr}
  .hero{min-height:125px}.round{min-height:32px;width:32px}#intro{padding:12px 5%}
@@ -86,6 +86,54 @@ dialog button{width:100%;margin-top:10px}
 @media(max-height:740px){.threads button{font-size:16px;min-height:28px;padding:3px}.threads{gap:4px}.loom{padding:5px;margin:7px 0}.sample b{font-size:21px}.sample{font-size:15px}}
 @media(orientation:landscape) and (max-height:465px){.threads{display:grid;grid-template-columns:1fr 1fr}.loom{gap:5%}.threads button{font-size:13px}}
 
+/* Compact the illustrated brief on short screens so both rails stay in reach. */
+@media (orientation:portrait) and (min-height:816px) and (max-height:1040px){
+ .hero{height:clamp(83px,calc(100svh - 717px),220px)}
+ .deck:has(.grid) .hero{height:clamp(60px,calc(100svh - 805px),220px)}
+}
+@media (orientation:portrait) and (max-height:815px){
+ .story{display:grid;grid-template-columns:31% 1fr}
+ .hero{height:auto;min-height:0}
+ #chapter{left:4px;right:4px;bottom:5px;text-align:center;letter-spacing:.04em;padding:4px 2px;font-size:10px}
+ #intro{padding:9px 10px}#name{font-size:20px}#stars{font-size:14px}
+ #mission{margin-top:3px;font-size:12px}
+ .panel{padding:10px 4%}#note{margin-top:9px;min-height:1.35em}
+ .stats{padding-bottom:5px;margin-bottom:6px}
+}
+@media (orientation:portrait) and (max-height:655px){
+ .story{grid-template-columns:28% 1fr}
+ main{padding-block:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom))}
+ .panel{padding:6px 4%}#intro{padding:6px 8px}
+ #mission{line-height:1.2}
+ .sample{display:flex;align-items:center;justify-content:space-evenly;gap:6px;min-height:27px}
+ .sample b{margin:0;font-size:18px;min-width:23%}
+ .loom{margin:5px 0;padding:4px;border-width:4px}
+ .threads{gap:3px}
+ .actions{margin-top:7px}#note{margin-top:6px}
+}
+@media (orientation:landscape) and (min-width:521px) and (max-height:430px){
+ .panel{padding:6px 4%}
+ .stats{padding-bottom:4px;margin-bottom:3px}
+ .sample{display:flex;align-items:center;justify-content:space-evenly;gap:6px}
+ .sample b{margin:0;font-size:18px}
+ .loom{margin:4px 0;padding:4px;border-width:4px}
+ .actions{margin-top:7px}#note{margin-top:5px}
+}
+@media (orientation:landscape) and (min-width:521px) and (max-height:350px){
+ main{max-width:none;padding:3px 0}
+ header{padding-bottom:3px}
+ .deck{display:grid;grid-template-columns:40% 60%}
+ .hero{flex:1;height:auto;min-height:0}
+ #intro{padding:8px}#name{font-size:18px}#mission{margin-top:4px}
+ .panel{padding:3px 4%}
+ .stats{padding-bottom:2px;margin-bottom:2px}
+ .sample{font-size:13px}
+ .loom{margin:3px 0;padding:3px}
+ .threads{gap:3px}
+ .grid button,.actions button{min-height:32px;padding-block:3px}
+ .actions{margin-top:4px}
+ #note{margin-top:4px}
+}
 </style>
 <link rel="manifest" href="/app.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
