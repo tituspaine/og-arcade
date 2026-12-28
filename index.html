@@ -357,7 +357,7 @@ $('pause').onclick=pause;$('mute').setAttribute('aria-pressed',progress.sound);
 $('mute').onclick=()=>{progress.sound=!progress.sound;$('mute').setAttribute('aria-pressed',progress.sound);save();tone()};
 function press(k){if(mode==='play')game.press?.(k)}
 const dir={l:'left',r:'right',u:'up',d:'down',a:'Thrust'};
-for(const k of 'lua'){
+for(const k of 'lra'){
  const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',dir[k]);
  if(k==='a')b.textContent=dir.a;
  else b.innerHTML='<svg viewBox="0 0 24 24" style="transform:rotate('+('rdlu'.indexOf(k)*90)+'deg)"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>';
