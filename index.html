@@ -67,7 +67,7 @@ h2{font-size:32px;letter-spacing:-.045em;line-height:1.04}
  #nav button{height:42px}#buttons button{min-height:48px}#help{font-size:12px}
 }
 @media(max-height:680px) and (max-aspect-ratio:6/5){
- :root{--size:min(93vw,calc(100dvh - 308px))}#text{gap:4px}
+ :root{--size:min(93vw,calc(100dvh - 335px))}#text{gap:4px}
  #level{font-size:17px}h1{font-size:32px}#objective{font-size:13px;line-height:1.25}
 }
 @media(max-height:550px) and (min-aspect-ratio:6/5){
@@ -366,7 +366,7 @@ function point(e,down){
 }
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);point(e,true)};
 canvas.onpointermove=e=>point(e,false);
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{touch.delete(e.pointerId);game.release?.()};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{touch.delete(e.pointerId);if(typeof game.release==='function')game.release()};
 const map={a:'l',d:'r',w:'u',s:'d',arrowleft:'l',arrowright:'r',arrowup:'u',arrowdown:'d',' ':'a',x:'a'};
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
