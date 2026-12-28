@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121d21">
+<title>Velvet Break · OG Games</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#efd087;--ink:#f6efdd;--line:#435352;--deep:#0d191e}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:600 15px/1.35 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 20%,#22433e,#0e191f 89%);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+main{display:grid;grid-template-columns:minmax(295px,1fr) minmax(296px,355px);grid-template-rows:1fr auto auto 1fr;width:min(94%,935px);min-height:100svh;align-items:center;gap:21px 6%;margin:auto;padding:18px 0}
+#table{grid-column:1;grid-row:1/5;justify-self:center;width:min(100%,54svh);aspect-ratio:400/690;touch-action:none;cursor:crosshair;filter:drop-shadow(0 10px 12px #0007)}
+header,.row,nav,button,.actions,.eyebrow,.track{display:flex;align-items:center;gap:7px}
+header,.row,.track{justify-content:space-between}
+header{align-self:end}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:500;font-style:italic;letter-spacing:-.055em;line-height:1.1}
+h1{font-size:clamp(27px,3.4vw,38px);color:var(--gold)}
+h2{font-size:31px}
+svg{width:20px;height:20px;flex-shrink:0}
+button,input{touch-action:manipulation;cursor:pointer}
+button{background:#203535;color:inherit;justify-content:center;font:inherit;min-height:43px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):active{transform:translateY(1.5px)}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:3px solid #f9d670;outline-offset:3px}
+.icon{border-radius:50%;width:39px;min-height:39px;padding:0}
+#order{border-block:1px solid #b9c6b336;padding:21px 0}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:800}
+#badges{color:var(--gold);font-size:17px}
+#order h2{margin:6px 0 11px}
+#description{font-size:14px;color:#c5dcd0;line-height:1.42;font-weight:450;min-height:2.85em}
+#stats{font-size:15px;font-variant-numeric:tabular-nums;margin-top:15px;color:var(--gold)}
+#controls{align-self:start}
+.track{width:100%;gap:9px;margin-bottom:15px;font-size:14px}
+.track label{font-size:12px;text-transform:uppercase;letter-spacing:.14em}
+.track button{font-size:22px;padding:0;width:39px;min-height:36px}
+.track output{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+input{min-width:0;flex:1;accent-color:var(--gold);height:31px}
+.actions{gap:8px}
+.primary{flex:1;background:linear-gradient(#f8d894,#e2ae58);color:#191e22;font-weight:850;border-color:#f5d392;box-shadow:0 3px #9f6929;gap:7px}
+#note{font-size:14px;font-weight:500;line-height:1.35;color:#ccddd5;margin-top:19px;min-height:2.8em}
+#tune{display:flex;align-items:center;gap:5px}
+dialog{width:min(385px,94vw);max-height:90dvh;border:1px solid #ddc79760;border-radius:23px;padding:24px;color:var(--ink);background:#172c2e;box-shadow:0 24px 85px #000a}
+dialog::backdrop{background:#051519cc;backdrop-filter:blur(5px)}
+dialog p{font-weight:450;line-height:1.46;margin:13px 0;color:#d3e3da}
+dialog button{width:100%;margin-top:10px}
+#maps{display:grid;grid-template-columns:repeat(2,1fr);gap:0 8px}
+#maps button{font-size:13px;flex-direction:column;gap:2px;padding:4px;line-height:1.2}
+#maps small{color:var(--gold)}
+@media(max-width:755px) and (orientation:portrait),(max-width:595px){
+ main{display:flex;flex-direction:column;align-items:stretch;width:min(95%,505px);gap:9px;padding:max(9px,env(safe-area-inset-top)) 0 max(7px,env(safe-area-inset-bottom))}
+ header{align-self:stretch}#table{order:2;align-self:center;height:min(calc(100svh - 302px),160vw,820px);min-height:310px;width:auto}
+ #order{order:1;border:0;padding:0;position:relative}#controls{order:3;align-self:stretch}
+ h1{font-size:29px}.eyebrow{font-size:10px}#badges{font-size:14px}
+ #order h2{margin:1px 0;font-size:23px}#stats{position:absolute;top:18px;right:0;gap:10px;margin:0;font-size:12px}#description{font-size:12px;min-height:1.45em}
+ #note{font-size:12px;min-height:1.5em;text-align:center;margin-top:10px}
+ .track{margin-bottom:8px}.track label{font-size:10px}.icon{min-height:36px;width:36px}
+}
+@media(max-width:755px) and (orientation:portrait) and (max-height:760px){
+ #table{height:min(calc(100svh - 230px),151vw);min-height:285px}
+ main{gap:4px;padding:6px 3px}#description{display:none}
+ #note{margin:8px 0 0;font-size:11px}.actions button{min-height:39px}
+}
+@media(orientation:landscape) and (max-height:650px) and (min-width:596px){
+ main{min-height:100dvh;padding:5px 0;grid-template-columns:1fr minmax(305px,1fr);gap:5px 4%}
+ #table{width:min(100%,55dvh)}#order{padding:7px 0}#order h2{font-size:23px;margin:0 0 4px}
+ h1{font-size:25px}.icon{min-height:32px;width:32px}#description{font-size:12px;min-height:0}
+ #stats{margin-top:5px;font-size:13px}#note{font-size:12px;min-height:1.5em;margin-top:9px}
+ .track{margin-bottom:5px}.actions button{min-height:37px}
+}
+</style>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="description" content="Play 24 pool challenges with restricted pockets, high-friction felt and numbered shots. Pass the cue to a friend for a duel.">
+<link rel="author" href="https://og-velvet-break.tituspainework.workers.dev/source/">
+<script src="/install.js" defer></script>
+</head>
+<body>
+<main>
+<header><h1>Velvet Break</h1><nav>
+<button id="sound" class="icon" aria-label="Sound effects"></button>
+<button id="help" class="icon" aria-label="How to play"></button>
+<button id="menu" class="icon" aria-label="Tables and two players"></button>
+</nav></header>
+<canvas id="table" width="1000" height="1725" aria-label="Pool table. Aim with left and right arrows. Up and down adjust power. Space shoots."></canvas>
+<section id="order">
+<div class="row"><div class="eyebrow" id="number"></div><div id="badges"></div></div>
+<h2 id="name"></h2>
+<p id="description"></p>
+<div class="row" id="stats"><span id="remaining"></span><span id="shots"></span></div>
+</section>
+<section id="controls">
+<div class="track"><label for="power">Power</label><input type="range" min="10" max="100" id="power" aria-label="Power">
+<output id="percent" for="power"></output>
+<div id="tune"><button id="less" aria-label="Aim left">−</button><button id="more" aria-label="Aim right">+</button></div></div>
+<div class="actions">
+<button id="back" aria-label="Undo shot"></button>
+<button id="hint">Line up</button>
+<button id="fire" class="primary">Shoot</button>
+</div>
+<p id="note" role="status"></p>
+</section>
+</main>
+<dialog id="pop" aria-labelledby="title"><h2 id="title"></h2><div id="body"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('table'),art=canvas.getContext('2d'),pop=$('pop');
+const icon=k=>'<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="'+k+'"/></svg>';
+$('menu').innerHTML=icon('M4 5h16M4 12h16M4 19h16');
+$('back').innerHTML=icon('M4 9h10a6 6 0 1 1 0 12h-3M9 4 4 9l5 5');
+$('help').innerHTML=icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.1');
+const PI=Math.PI,TAU=PI*2,R=12.5,L=57.5,T=57.5,U=342.5,B=632.5;
+const holes=[[41,41],[359,41],[41,345],[359,345],[41,649],[359,649]];
+const boards=[
+ // Name, stroke budget, cue, targets, brass cushions, require a bank before contact
+ ['Opening line',3,[259,491],[[128,220]],[]],
+ ['Side pocket',3,[194,486],[[268,375]],[]],
+ ['Green twins',5,[200,530],[[127,221],[273,221]],[]],
+ ['The bell',4,[180,493],[[127,195],[256,337]],[[189,344,24]]],
+ ['Left bank',4,[251,526],[[164,214]],[],true],
+ ['Switchback',5,[180,510],[[156,174],[270,302]],[[119,349,23],[257,217,22]]],
+ ['The triangle',6,[205,509],[[183,239],[217,239],[200,269]],[]],
+ ['Brass arch',5,[141,494],[[270,190],[297,398]],[[175,305,27],[206,195,21]]],
+ ['Pool of light',6,[200,345],[[102,139],[300,133],[260,529]],[[132,403,19],[229,257,22]]],
+ ['High rail',6,[212,539],[[132,180],[290,232]],[[196,349,26]],true],
+ ['Compass',8,[176,400],[[120,130],[281,135],[290,565],[101,540]],[[200,285,22],[226,480,24]]],
+ ['Crown room',7,[200,550],[[144,180],[268,269],[287,510]],[[135,364,19],[251,412,21]],true]
+].map(([name,budget,cue,goals,posts,bank])=>({name,budget,cue,goals,posts,bank:!!bank}));
+// Club tours add cushion caps over pockets, high-friction nap and ordered gold.
+const tours=[
+ ['Corner club',4,[236,504],[[156,170],[280,230]],[],[2,3]],
+ ['Side doors',5,[207,454],[[126,297],[275,243]],[],[0,1,4,5]],
+ ['Last exit',5,[165,530],[[129,185],[291,362]],[[225,266,18]],[0,2,3,5]],
+ ['Deep green',4,[145,494],[[273,150],[116,270]],[],[],[[208,365,108,65]]],
+ ['Dunes',6,[281,520],[[122,210],[266,237],[226,478]],[],[],[[168,248,87,83],[251,526,54,74]]],
+ ['Moss rail',5,[151,567],[[128,167],[290,200]],[[180,333,20]],[],[[261,306,62,114],[132,498,47,78]]],
+ ['One by one',5,[216,558],[[116,160],[269,300]],[],[],[],true],
+ ['Ladder',7,[276,440],[[107,410],[127,191],[275,147]],[[199,340,21]],[],[],true],
+ ['Four corners',8,[182,399],[[144,129],[294,527],[269,170],[107,511]],[],[],[],true],
+ ['Final pair',7,[229,537],[[123,157],[275,243],[248,489]],[[193,280,20]],[2,3],[],true],
+ ['Night velvet',6,[226,528],[[125,230],[280,136]],[[186,440,17]],[3,4],[[111,346,49,98]],false,true],
+ ['Grand salon',8,[176,390],[[106,163],[256,142],[268,516],[97,544]],[[214,311,21],[192,464,16]],[2,3],[[211,204,55,104]],true]
+].map(([name,budget,cue,goals,posts,closed,nap=[],order=false,bank=false])=>({name,budget,cue,goals,posts,closed,nap,order,bank}));
+boards.push(...tours);
+const duel={name:'Nine gold',cue:[200,515],posts:[],goals:[],bank:false};
+for(let row=0;row<5;row++){
+ const count=3-Math.abs(2-row);
+ for(let i=0;i<count;i++)duel.goals.push([200+(i-(count-1)*.5)*25.1,250-row*21.8]);
+}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ball=([x,y],i)=>({x,y,id:i,vx:0,vy:0,out:false});
+const fresh=b=>[b.cue,...b.goals].map(ball);
+const inside=(x,y,board)=>holes.some(([a,b],i)=>!board?.closed?.includes(i)&&(x-a)**2+(y-b)**2<24**2);
+const remaining=balls=>balls.filter(b=>b.id&&!b.out).length;
+function begin(balls,angle,power){
+ const list=balls.map(b=>({...b}));
+ const speed=105+power*8.3;
+ list[0].vx=Math.cos(angle)*speed;list[0].vy=Math.sin(angle)*speed;
+ return {list,bank:false,hit:false,legal:false,score:0,elapsed:0};
+}
+// Fixed small steps keep the fastest stroke well below a ball radius per tick.
+const DT=1/180;
+function move(shot,board,live=false){
+ let moving=false;
+ shot.elapsed+=DT;
+ const list=shot.list;
+ for(const b of list){
+  if(b.out)continue;
+  b.x+=b.vx*DT;b.y+=b.vy*DT;
+  if(inside(b.x,b.y,board)){
+   if(board.order&&b.id&&list.some(g=>g.id&&g.id<b.id&&!g.out))shot.wrong=true;
+   b.out=true;if(b.id)shot.score++;
+   if(live)effect(b.id?350:136,b.id?592:65,.07);
+   continue;
+  }
+  let hit=false;
+  if(b.x<L||b.x>U){b.x=clamp(b.x,L,U);b.vx*=-.87;hit=true}
+  if(b.y<T||b.y>B){b.y=clamp(b.y,T,B);b.vy*=-.87;hit=true}
+  for(let [x,y,r] of board.posts){
+   let dx=b.x-x,dy=b.y-y,d2=dx*dx+dy*dy;
+   if(d2>=(r+R)**2)continue;
+   let dist=Math.sqrt(d2)||.001;dx/=dist;dy/=dist;
+   let speed=b.vx*dx+b.vy*dy;
+   b.x=x+dx*(r+R+.02);b.y=y+dy*(r+R+.02);
+   if(speed<0){b.vx-=1.9*speed*dx;b.vy-=1.9*speed*dy;hit=true}
+  }
+  if(hit){
+   if(!b.id&&!shot.hit)shot.bank=true;
+   if(live)effect(171,125,.03);
+  }
+ }
+ for(let i=0;i<list.length;i++){
+  let a=list[i];if(a.out)continue;
+  for(let j=i+1;j<list.length;j++){
+   let b=list[j];if(b.out)continue;
+   let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+   if(d2>=4*R*R)continue;
+   let dist=Math.sqrt(d2)||.001;dx/=dist;dy/=dist;
+   let over=(2*R-dist)*.501;
+   a.x-=dx*over;a.y-=dy*over;b.x+=dx*over;b.y+=dy*over;
+   let v=((a.vx-b.vx)*dx+(a.vy-b.vy)*dy)*.975;
+   if(v<=0)continue;
+   if(!i&&!shot.hit){shot.hit=true;shot.legal=shot.bank||!board.bank}
+   a.vx-=dx*v;a.vy-=dy*v;b.vx+=dx*v;b.vy+=dy*v;
+   if(live&&v>17)effect(489,205,clamp(v/7600,.01,.09));
+  }
+ }
+ for(const b of list){
+  if(b.out)continue;
+  const drag=board.nap?.some(([x,y,w,h])=>((b.x-x)/w)**2+((b.y-y)/h)**2<1)?580:172;
+  let v=Math.hypot(b.vx,b.vy),ratio=v>6?Math.max(0,1-drag*DT/v):0;
+  b.vx*=ratio;b.vy*=ratio;
+  if(ratio)moving=true;
+ }
+ return moving&&shot.elapsed<7;
+}
+function simulate(b,balls,angle,power){
+ const shot=begin(balls,angle,power);
+ while(move(shot,b)){}
+ return shot;
+}
+function legal(shot){return shot.legal&&!shot.wrong&&!shot.list[0].out}
+// Reflect the ghost-ball point across each cushion to generate candidate banks.
+function candidates(b,balls){
+ const cue=balls[0],direct=[],banks=[];
+ for(const g of balls){
+  if(!g.id||g.out)continue;
+  for(let [x,y] of holes){
+   let dx=x-g.x,dy=y-g.y,d=Math.hypot(dx,dy);
+   const tx=g.x-2*R*dx/d,ty=g.y-2*R*dy/d;
+   if(tx<L||tx>U||ty<T||ty>B)continue;
+   if(!b.bank)direct.push(Math.atan2(ty-cue.y,tx-cue.x));
+   for(let [a,h] of [[2*L-tx,ty],[2*U-tx,ty],[tx,2*T-ty],[tx,2*B-ty]]){
+    banks.push(Math.atan2(h-cue.y,a-cue.x));
+   }
+  }
+ }
+ return [...direct,...banks];
+}
+
+const saveKey='og.velvet-break.1';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(saveKey))||{}}catch{}
+let stars=boards.map((_,i)=>[1,2,3].includes(saved.stars?.[i])?saved.stars[i]:0);
+let state,layout,shot=null,past=[],angle=-PI/2,power=57;
+let last=0,accum=0,pointer=null,sound=saved.sound!==false,audio,lastSound=0,suggesting=false,request=0;
+function save(){
+ try{localStorage.setItem(saveKey,JSON.stringify({state,past,stars,sound,angle,power}))}catch{}
+}
+function effect(a,b,v=.055){
+ if(!sound)return;
+ try{
+  audio ||= new AudioContext();
+  if(audio.state==='suspended')audio.resume();
+  let t=audio.currentTime;
+  if(t-lastSound<.035&&v<.05)return;
+  lastSound=t;
+  const osc=audio.createOscillator(),vol=audio.createGain();osc.type='triangle';
+  osc.frequency.setValueAtTime(a,t);osc.frequency.exponentialRampToValueAtTime(b,t+.072);
+  vol.gain.setValueAtTime(v,t);vol.gain.exponentialRampToValueAtTime(.0001,t+.113);
+  osc.connect(vol).connect(audio.destination);osc.start();osc.stop(t+.12);
+ }catch{}
+}
+function toggleSound(){
+ $('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z '+(sound?'M16 9q3 3 0 6m3-10q7 7 0 14':'M16 9l6 6m0-6-6 6'));
+ $('sound').setAttribute('aria-pressed',sound);
+}
+const base=document.createElement('canvas');
+base.width=1000;base.height=1725;
+let c=base.getContext('2d');
+function circle(x,y,r,color){
+ c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+}
+function rect(x,y,w,h,r,color){
+ c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
+}
+function stroke(col,points,w=1){
+ c.strokeStyle=col;c.beginPath();c.lineWidth=w;c.lineCap='round';c.lineJoin='round';
+ for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+ c.stroke();
+}
+function linear(x,y,u,v,...colors){
+ const gradient=c.createLinearGradient(x,y,u,v);
+ colors.forEach((k,i)=>gradient.addColorStop(i/(colors.length-1),k));return gradient;
+}
+function radial(x,y,r,...colors){
+ const g=c.createRadialGradient(x,y,0,x,y,r);
+ colors.forEach((k,i)=>g.addColorStop(i/(colors.length-1),k));return g;
+}
+function texture(){
+ c=base.getContext('2d');c.setTransform(2.5,0,0,2.5,0,0);
+ const brass=linear(0,0,400,690,'#9e6523','#fbe5aa','#c58b41','#efd58f','#835020');
+ rect(1,1,398,688,41,'#130d0a');
+ rect(3,2,394,681,39,brass);
+ rect(6,5,388,675,37,linear(0,0,400,690,'#9a4f29','#57291c','#804225','#452117','#8f4e2f'));
+ let seed=734;
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let j=0;j<150;j++){
+  const x=35+random()*307,y=20+random()*649;
+  stroke('#f1b27524',[x,11,x+random()*28-12,12,x+10,19],.5);
+  if(y>63&&y<625)for(let u of [6,372]){
+   let a=u+random()*19;stroke('#ffc18420',[a,y,a+2,y+16,a-1,y+32],.8);
+  }
+ }
+ rect(22,22,356,646,22,brass);
+ rect(24,24,352,642,19,'#1e302b');
+ rect(27,27,346,636,16,'#174c43');
+ rect(31,30,338,628,12,'#238267');
+ rect(41,41,318,608,7,'#123e35');
+ rect(45,45,310,600,3,radial(178,263,396,'#138a64','#107753','#08503d','#063b31'));
+ for(let i=0;i<15200;i++){
+  rect(45+random()*309,46+random()*598,.6,1,0,i%2?'#f6e9a21c':'#061c1723');
+ }
+ for(let x of [14,386])for(let j=1;j<8;j++){
+  if(j===4)continue;
+  const y=45+j*75;
+  stroke('#f8cd7e',[x,y-5,x+3,y,x,y+5,x-3,y,x,y-5],1.4);
+ }
+ for(let y of [14,675])for(let x of [120,200,280]){
+  stroke('#f8cd7e',[x-5,y,x,y+3,x+5,y,x,y-3,x-5,y],1.4);
+ }
+ circle(200,345,70,'#154c403b');circle(200,345,67,'#238569');
+ circle(200,345,66,'#146e55');
+ c.textAlign='center';c.fillStyle='#a9d59e42';
+ c.font='italic bold 44px Georgia';c.fillText('VB',200,359);
+ for(let y of [195,495]){
+  circle(200,y,4,'#bedab660');circle(200,y,2,'#11604a');
+ }
+ for(let [x,y,w,h] of layout.nap||[]){
+  c.save();c.translate(x,y);c.scale(w,h);
+  c.beginPath();c.arc(0,0,1,0,TAU);c.clip();
+  c.fillStyle='#12363b9c';c.fillRect(-1,-1,2,2);
+  for(let k=-2;k<=2;k+=.12)stroke('#9accbd3c',[k,-1,k+1,1],.025);
+  c.restore();
+  c.beginPath();c.ellipse(x,y,w,h,0,0,TAU);c.strokeStyle='#99d4c594';c.lineWidth=1.2;c.stroke();
+ }
+ for(let [x,y] of holes){
+  circle(x,y,24,linear(x-12,y-12,x+15,y+18,'#ffdd93','#b67633','#4c261a'));
+  circle(x,y,21,'#34281c');circle(x,y+2,18.8,'#050e12');
+  c.strokeStyle='#f3be664a';c.lineWidth=1.3;c.beginPath();c.arc(x,y,19,.25,2.84);c.stroke();
+ }
+ for(const i of layout.closed||[]){
+  const [x,y]=holes[i];
+  circle(x,y,20,radial(x-6,y-7,28,'#d86849','#9e372b','#502a25'));
+  stroke('#ffe5bd',[x-7,y-7,x+7,y+7],3);stroke('#ffe5bd',[x-7,y+7,x+7,y-7],3);
+ }
+ for(let [x,y,r] of layout.posts){
+  circle(x,y+3,r+2,'#082d2c9c');circle(x,y,r,'#191b1c');
+  circle(x,y,r-2,linear(x,y-r,x,y+r,'#fff1ba','#d19242','#693214'));
+  circle(x,y,r-5,'#613617');circle(x,y,r-7,radial(x-4,y-4,r,'#f2c382','#a95728','#42291f'));
+  stroke('#ffe4a2',[x-4,y+4,x+4,y-4],2);
+ }
+}
+function drawBall(b){
+ let x=b.x,y=b.y;
+ if(layout.order&&b.id&&b.id===(shot?.list||state.balls).find(g=>g.id&&!g.out)?.id){
+  c.strokeStyle='#fffaca';c.lineWidth=2;c.beginPath();c.arc(x,y,16,0,TAU);c.stroke();
+ }
+ circle(x+1,y+3,R+1,'#06191173');
+ c.save();
+ c.beginPath();c.arc(x,y,R,0,TAU);c.clip();
+ circle(x,y,R+.1,b.id?radial(x-4,y-5,19,'#fff8a5','#ffc134','#d27b07','#763507'):radial(x-4,y-5,19,'white','#fffbec','#dcd9cc','#737f88'));
+ if(b.id){
+  circle(x,y,6.7,'#ffedb2');c.textAlign='center';c.font='bold 9px system-ui';c.fillStyle='#642c16';
+  c.fillText(b.id,x,y+3.1);
+ }else{
+  circle(x,y,2.3,'#943d25');circle(x+7,y+5,1.5,'#962f2480');
+ }
+ circle(x-5,y-6,2.8,'#ffffffd4');circle(x-1,y-8,1.3,'white');c.restore();
+}
+function preview(){
+ const cue=state.balls[0];
+ const stick=24+power*.28;
+ c.save();c.translate(cue.x,cue.y);c.rotate(angle);
+ rect(-stick-173,-3.2,173,6.4,2,linear(0,-3,0,3,'#b8864f','#fbdd9d','#94622e'));
+ rect(-stick-175,-4,69,8,3,'#7c271d');
+ rect(-stick-12,-3,10,6,1,'#faf3e5');rect(-stick-3,-3,3,6,1,'#85bcce');
+ c.restore();
+ // Run the same stroke model until first contact, then show the outgoing line.
+ const sim=begin(state.balls,angle,power),white=sim.list[0],coords=[cue.x,cue.y];
+ let k=0;
+ while(move(sim,layout)&&!white.out){
+  if(k++%3===0||sim.hit)coords.push(white.x,white.y);
+  if(sim.hit||sim.elapsed>3.2)break;
+ }
+ c.setLineDash([4,6]);
+ if(coords.length>2)stroke(sim.hit&&!sim.legal?'#f99773':'#fffbe5ca',coords,1.8);
+ c.setLineDash([]);
+ if(white.out)return;
+ c.strokeStyle='#fff6d5a8';c.lineWidth=1.6;c.beginPath();c.arc(white.x,white.y,R,0,TAU);c.stroke();
+ const g=sim.list.find(b=>b.id&&!b.out&&Math.hypot(b.vx,b.vy)>1);
+ if(g){
+  const v=Math.hypot(g.vx,g.vy),size=Math.min(v*v/344,178);
+  let a=g.x,b=g.y;
+  for(let i=0;i<size;i++){
+   a+=g.vx/v;b+=g.vy/v;
+   if(a<L||a>U||b<T||b>B||inside(a,b,layout)||layout.posts.some(([x,y,r])=>Math.hypot(x-a,y-b)<r+R))break;
+  }
+  stroke('#ffe089',[g.x,g.y,a,b],2.1);circle(a,b,2.7,'#ffe089');
+ }
+}
+function draw(){
+ c=art;c.setTransform(1,0,0,1,0,0);c.drawImage(base,0,0);c.scale(2.5,2.5);
+ if(!shot&&!state.ended)preview();
+ for(const b of shot?shot.list:state.balls)if(!b.out)drawBall(b);
+}
+function start(index){
+ request++;suggesting=false;
+ layout=index===-1?duel:boards[index];
+ state={index,balls:fresh(layout),strokes:0,player:0,scores:[0,0],aided:false,ended:false};
+ past=[];
+ const white=state.balls[0],first=state.balls[1];
+ angle=Math.atan2(first.y-white.y,first.x-white.x)+(index===-1?0:.026);
+ power=index===-1?90:57;shot=null;
+ texture();update();save();
+}
+function update(note){
+ const two=state.index===-1,blocked=!!shot||suggesting;
+ $('number').textContent=two?'Pass & play':'Table '+(state.index+1)+' / 24'+(layout.bank?' · Bank first':layout.order?' · In order':'');
+ $('badges').textContent=two?'Player '+(state.player+1):'★'.repeat(stars[state.index])+'☆'.repeat(3-stars[state.index]);
+ $('name').textContent=layout.name;
+ $('description').textContent=two?'Sink gold to score and shoot again. Fouls cost one point.':layout.bank?'Bank the cue off a rail or brass post before hitting gold.':'Sink all gold balls. Keep the white cue ball on the felt.';
+ if(layout.closed){
+  const rules=[layout.bank?'Bank first.':'',layout.order?'Pot in number order.':'',layout.closed.length?'Red pockets closed.':'',layout.nap.length?'Stripes slow balls.':''].filter(Boolean);
+  $('description').textContent=rules.join(' ');
+ }
+ $('remaining').textContent=two?'P1 · '+state.scores[0]:remaining(state.balls)+' left';
+ $('shots').textContent=two?'P2 · '+state.scores[1]:Math.max(0,layout.budget-state.strokes)+(layout.budget-state.strokes===1?' shot':' shots');
+ $('power').value=power;$('percent').textContent=power+'%';
+ $('hint').hidden=two;$('back').hidden=two;
+ for(let k of ['hint','less','more','fire','power'])$(k).disabled=blocked;
+ $('back').disabled=blocked||!past.length;
+ $('fire').textContent=shot?'Rolling…':'Shoot';
+ $('note').textContent=note||(two?'Aim on the felt. Pass after a miss.':'Tap or drag on the felt to aim. Fine-tune with − and +.');
+ draw();
+}
+function fire(){
+ if(shot||suggesting||state.ended)return;
+ pointer=null;shot=begin(state.balls,angle,power);accum=0;last=performance.now();
+ effect(300,67,.12);update('Balls in motion…');requestAnimationFrame(run);
+}
+function run(ms){
+ if(!shot)return;
+ if(pop.open||document.hidden){last=ms;requestAnimationFrame(run);return}
+ accum+=Math.min(.11,(ms-last)/1000);last=ms;
+ while(accum>=DT){
+  accum-=DT;
+  if(!move(shot,layout,true)){settle();return}
+ }
+ draw();requestAnimationFrame(run);
+}
+function settle(){
+ const played=shot,two=state.index===-1,valid=legal(shot),sunk=shot.score;
+ const foul=played.list[0].out?'Scratch':played.wrong?'Out of order':!played.hit?'No contact':'Bank required';
+ shot=null;
+ if(!two)past.push({state:JSON.parse(JSON.stringify(state)),angle,power});
+ state.strokes+=valid||two?1:2;
+ // Replaying from the original spots prevents a scratch from clearing a table.
+ if(valid)state.balls=played.list;
+ if(two){
+  state.scores[state.player]+=valid?sunk:-1;
+  if(!valid||!sunk)state.player=1-state.player;
+ }
+ const done=!remaining(state.balls);
+ state.ended=done||!two&&state.strokes>=layout.budget;
+ if(done&&!two){
+  const badge=state.aided?1:state.strokes<=layout.goals.length?3:2;
+  stars[state.index]=Math.max(badge,stars[state.index]);
+ }
+ let note=valid?sunk?'Pocketed '+sunk+'!':'Next shot.':foul+' · '+(two?'−1 point':'Two shots spent')+'. Balls restored.';
+ if(two&&!state.ended)note+=' Player '+(state.player+1)+' shoots.';
+ update(note);save();
+ if(state.ended)finish(note);
+}
+function undo(){
+ if(!past.length||shot||state.index===-1)return;
+ let old=past.pop(),aided=state.aided;
+ state=old.state;state.aided=aided;angle=old.angle;power=old.power;
+ update('Last shot undone.');save();
+}
+
+async function hint(){
+ pointer=null;
+ if(suggesting||shot||state.index===-1)return;
+ suggesting=true;const id=++request;
+ update('Looking for a line…');
+ const options=candidates(layout,state.balls);
+ for(let n=0;n<720;n++)options.push(n*PI/360);
+ let now=performance.now();
+ for(const a of options){
+  for(let p of [57,74,89,100]){
+   if(performance.now()-now>14){
+    await new Promise(resolve=>setTimeout(resolve,2));
+    if(id!==request)return;
+    now=performance.now();
+   }
+   const s=simulate(layout,state.balls,a,p);
+   if(legal(s)&&s.score){
+    state.aided=true;angle=a;power=p;suggesting=false;
+    update('Lined up. Shoot now for a guided clear.');save();return;
+   }
+  }
+ }
+ suggesting=false;update('No clear line found. Try moving a ball or undoing.');
+}
+function dialog(title,details,options){
+ pointer=null;
+ $('title').textContent=title;$('body').innerHTML=details;
+ options.forEach(([label,action],i)=>{
+  let btn=document.createElement('button');
+  if(!i)btn.className='primary';
+  btn.textContent=label;btn.onclick=()=>{pop.close();action?.()};
+  $('body').append(btn);
+ });
+ if(!pop.open)pop.showModal();
+ $('body').querySelector('.primary').focus({preventScroll:true});
+}
+function finish(lastNote=''){
+ const n=state.index;
+ if(n===-1){
+  const [p,q]=state.scores;
+  dialog(p===q?'Draw':'Player '+(p>q?1:2)+' wins','<p>Final score · '+p+' to '+q+' in '+state.strokes+' shots.</p>',[['Rematch',()=>start(-1)],['Solo tables',tables]]);
+ }else if(!remaining(state.balls)){
+  const count=state.aided?1:state.strokes<=layout.goals.length?3:2;
+  const choices=[['Play again',()=>start(n)],['Table book',tables]];
+  if(n<boards.length-1)choices.unshift(['Next · '+boards[n+1].name,()=>start(n+1)]);
+  dialog(n===boards.length-1?'Club champion':'Table cleared','<p style="font-size:26px;color:#f1c471">'+'★'.repeat(count)+'☆'.repeat(3-count)+'</p><p>'+layout.name+' · '+state.strokes+' shots.'+(state.aided?' Replay without Line up to earn more stars.':'')+(n===boards.length-1?'<br>All 24 tables complete. '+stars.reduce((a,b)=>a+b)+' of 72 stars.':'')+'</p>',choices);
+ }else{
+  dialog('Out of shots','<p>'+lastNote+' '+remaining(state.balls)+' gold left. You can undo and look for a new angle.</p>',[['Retry table',()=>start(n)],['Undo shot',undo],['Table book',tables]]);
+ }
+}
+function tables(){
+ dialog('Table book','<div id="maps"></div>',[['Two players · Nine gold',()=>start(-1)],['Back',()=>state.ended?finish():menu()]]);
+ boards.forEach((b,i)=>{
+  const el=document.createElement('button');
+  el.disabled=i>0&&!stars[i-1];
+  el.innerHTML=(i+1)+' · '+b.name+'<small>'+('★'.repeat(stars[i])||b.budget+' shots')+'</small>';
+  el.onclick=()=>{pop.close();start(i)};$('maps').append(el);
+ });
+}
+function help(){
+ dialog('Club rules','<p><b>Aim on the table</b> from the white cue toward gold. The dotted line shows the cue’s path and the gold line shows the target’s direction.</p><p>Use − and + for fine aim. Set power, then shoot. Missing gold, scratching the white ball or skipping a required bank restores the balls and costs two shots.</p><p>Solo clears earn two stars, or three for using no more shots than the number of targets. Line up limits the award to one.</p><p>In the club tour, red caps close pockets. Striped felt slows every ball. In ordered games the lowest remaining number must fall first.</p><p>In two-player mode, score one per ball and keep shooting after a pot. A foul costs one point and passes play.</p><p>Arrows aim and set power. Hold Shift for fine aim. Space shoots, Z undoes and H lines up.</p>',[['Continue']]);
+}
+function menu(){
+ dialog('Velvet Break','<p>'+layout.name+' · '+(state.index===-1?'Pass & play':'Solo challenge')+'</p>',[
+  ['Resume'],['Restart this table',()=>start(state.index)],['Table book',tables],['Two players · Nine gold',()=>start(-1)],['How to play',help]
+ ]);
+}
+function aim(e){
+ const box=canvas.getBoundingClientRect();
+ const b=state.balls[0],x=400*(e.clientX-box.left)/box.width-b.x,y=690*(e.clientY-box.top)/box.height-b.y;
+ if(Math.hypot(x,y)>5){angle=Math.atan2(y,x);update('Gold line previews the first target after contact.')}
+}
+canvas.onpointerdown=e=>{
+ if(e.button||!e.isPrimary||shot||suggesting||state.ended)return;
+ e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);aim(e);
+};
+canvas.onpointermove=e=>{if(e.pointerId===pointer)aim(e)};
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(e.pointerId===pointer){pointer=null;save()}};
+function tweak(delta){angle+=delta;update('Aim adjusted by '+Math.abs(delta*180/PI).toFixed(2)+'°');save()}
+$('fire').onclick=fire;$('back').onclick=undo;$('hint').onclick=hint;
+$('less').onclick=()=>tweak(-PI/720);$('more').onclick=()=>tweak(PI/720);
+$('power').oninput=e=>{power=+e.target.value;update();save()};
+$('menu').onclick=menu;$('help').onclick=help;
+$('sound').onclick=()=>{sound=!sound;toggleSound();effect(420,330);save()};
+document.addEventListener('keydown',e=>{
+ if(pop.open||e.altKey||e.metaKey||e.ctrlKey)return;
+ const k=e.key.toLowerCase();
+ if(k==='escape'||k==='p'){menu();return}
+ if(shot||suggesting||state.ended)return;
+ if(k==='arrowleft'||k==='arrowright')tweak((k==='arrowleft'?-1:1)*PI/(e.shiftKey?720:120));
+ else if(k==='arrowup'||k==='arrowdown'){
+  power=clamp(power+(k==='arrowup'?1:-1),10,100);update();save();
+ }else if(k===' '&&!e.repeat)fire();
+ else if(k==='h')hint();
+ else if(k==='z')undo();
+ else return;
+ e.preventDefault();
+});
+pop.oncancel=e=>{if(state.ended)e.preventDefault()};
+toggleSound();
+try{
+ const s=saved.state;
+ if(!s||!Number.isInteger(s.index)||s.index< -1||s.index>=boards.length||!Array.isArray(s.balls))start(0);
+ else{
+  state=s;layout=s.index===-1?duel:boards[s.index];
+  if(Array.isArray(saved.past))past=saved.past;
+  if(Number.isFinite(saved.angle))angle=saved.angle;
+  if(Number.isFinite(saved.power))power=saved.power;
+  texture();update();if(s.ended)finish();
+ }
+}catch{start(0)}
+</script>
+</body>
+</html>
