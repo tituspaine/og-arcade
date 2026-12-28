@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131525">
+<title>Deep Drill · OG Games</title>
+<style>
+:root{color-scheme:dark;--amber:#ffcb56;--mint:#75f2cf;--muted:#bbb9d3;--line:#45425f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body{height:100vh;height:100dvh;overflow:hidden;background:#121321;color:white;font:15px/1.42 system-ui,sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+button{border:none;font:inherit;font-weight:800;color:inherit;display:inline-flex;gap:7px;align-items:center;justify-content:center;cursor:pointer;min-height:44px;padding:9px 14px;background:#303049;border-radius:11px;box-shadow:0 3px #0a0d1b,inset 0 -3px #0004,inset 0 1px #ffffff1f;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button:disabled{color:#a09eb3;background:#24243a;cursor:default}
+button:not(:disabled):hover{filter:brightness(1.13)}
+button:not(:disabled):active,.pressed{transform:translateY(2px);box-shadow:inset 0 2px #0003}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.main{background:var(--amber);color:#261d20;font-size:16px}
+.icon{min-width:44px;padding:0}
+#sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .sound{display:none}
+.mono,.eyebrow,#cash,#depth{font:bold 13px/1.3 ui-monospace,monospace;letter-spacing:.035em;font-variant-numeric:tabular-nums}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--amber)}
+#landing{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;background:linear-gradient(#2118325e,transparent 35%,transparent 54%,#131324cd 69%,#121321);padding:max(9vh,env(safe-area-inset-top)) 15px max(6vh,env(safe-area-inset-bottom))}
+h1{font:1000 min(20vw,12.6vh,115px)/.8 system-ui,sans-serif;letter-spacing:-.077em;transform:skew(-7deg);filter:drop-shadow(0 .054em 0 #632739) drop-shadow(0 .04em 0 #2b1834);-webkit-text-stroke:.025em #281934;white-space:nowrap}
+h1 span{display:block;color:var(--amber)}
+#intro{display:grid;gap:14px;justify-items:center;width:min(96%,402px);text-shadow:0 2px 6px #251836}
+p{font-size:15px;text-wrap:balance;color:#d3d4e3}
+#landing p{font-size:clamp(14px,2.35vh,18px);color:white}
+#intro button{width:min(94%,270px);min-height:53px;font-size:19px}
+#record{min-height:16px;color:#f6dfa3}
+header,#hud,#controls{position:absolute;left:50%;transform:translateX(-50%);width:min(98%,660px)}
+header{top:max(10px,env(safe-area-inset-top));display:flex;justify-content:flex-end;align-items:center;padding-inline:12px;gap:8px;pointer-events:none}
+header button{pointer-events:auto}
+#brand{font:1000 italic 21px/.9 system-ui,sans-serif;letter-spacing:-.075em;margin-right:auto;text-shadow:0 2px #1f1831}
+#brand span,#cash{color:var(--amber)}
+#cash{font-size:16px;padding-inline:6px;display:flex;align-items:center;gap:6px}
+#hud{top:max(67px,env(safe-area-inset-top) + 57px);display:grid;grid-template-columns:1fr 2.3fr 1fr;gap:13px;pointer-events:none;padding-inline:16px}
+#hud>div:last-child{text-align:right}
+.label{font:700 10px system-ui,sans-serif;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+#depth,#cargo,#power{font-size:18px;line-height:1.15;margin-top:3px}
+.track{height:6px;border-radius:3px;overflow:hidden;background:#414156;margin-top:6px}
+#power{font-size:13px;display:flex;justify-content:space-between;color:var(--mint)}
+#charge{height:100%;transform-origin:left}
+#controls{bottom:max(11px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;gap:12px 8px;padding:0 12px;align-items:center;pointer-events:none}
+#controls button{pointer-events:auto}
+#note{grid-column:1/-1;text-align:center;min-height:36px;display:grid;align-content:center;font-size:14px;font-weight:650;line-height:1.22;color:#f5e6cc}
+#radar{text-align:center;min-width:0}
+#pointer{display:block;font-size:14px;color:var(--amber);margin-top:5px;white-space:pre-line}
+#goal{font-size:12px;font-weight:800}
+#pad{display:grid;grid-template-columns:repeat(3,clamp(45px,14vw,61px));gap:6px;justify-content:center;pointer-events:auto;touch-action:none}
+#pad button{padding:0;touch-action:none}
+#pad svg{width:26px;height:26px;stroke-width:2.7}
+#pad button:first-child{grid-column:2}
+#pad button:nth-child(2){grid-column:1}
+#lift{flex-direction:column;gap:1px;justify-self:center;padding:10px 8px;min-width:72px;font-size:13px}
+#overlay{position:absolute;inset:0;z-index:3;display:flex;align-items:safe center;justify-content:center;overflow:auto;touch-action:pan-y;background:#0b0c20ad;backdrop-filter:blur(5px);padding:14px}
+#panel{margin:auto;background:linear-gradient(157deg,#2b2b46,#191a2c 65%);border:1px solid #514c65;border-radius:22px;box-shadow:0 20px 50px #06061677;width:min(100%,411px);padding:clamp(18px,4vw,27px);text-align:center;display:grid;gap:14px}
+#panel h2{font-size:33px;letter-spacing:-.053em;line-height:1.02}
+#detail{white-space:pre-line}
+#choices{display:grid;gap:10px}
+.offer{justify-content:space-between;text-align:left;padding:12px 14px}
+.offer span{display:grid;gap:2px}
+.offer small{font-weight:450;font-size:13px;color:#c6c4dc}
+.offer b{color:var(--amber);font-size:14px}
+.offer:disabled b{color:#bcaf9f}
+#panel .main{min-height:50px}
+#back{background:none;box-shadow:none;color:var(--muted)}
+@media(max-height:660px){
+ #intro{gap:10px}#intro button{min-height:45px;font-size:16px}
+ #landing{padding-block:9vh 4vh}
+ #note{font-size:13px;min-height:31px}
+ #controls{gap:7px;padding-inline:7px}
+ #panel{gap:10px}
+}
+@media(min-aspect-ratio:13/10) and (max-height:645px){
+ #landing{justify-content:center;align-items:center;gap:7vh;width:48%;background:linear-gradient(90deg,#161523ed,#20182f90,transparent);padding-left:max(15px,env(safe-area-inset-left))}
+ h1{font-size:min(15.8vh,12vw)}
+ #landing p{font-size:14px;text-shadow:0 1px 4px #08081a,0 2px 3px #08081a}
+ header{width:100%;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ #cash{background:#1c1d36;border-radius:8px;padding:8px}
+ #hud{width:19%;left:0;transform:none;grid-template-columns:auto;gap:15px;top:50%;margin-top:-55px;padding-inline:13px}
+ #hud>div:last-child{text-align:left}
+ #controls{width:27%;right:0;left:auto;transform:none;grid-template-columns:1fr 1fr;gap:8px;bottom:max(14px,env(safe-area-inset-bottom));padding-right:max(10px,env(safe-area-inset-right))}
+ #pad{grid-row:3;grid-column:1/-1;grid-template-columns:repeat(3,clamp(43px,6.7vw,60px))}
+ #note{min-height:48px}#goal{font-size:11px}#lift{min-width:62px}
+ #panel{width:min(97%,540px);padding:16px;gap:8px}
+ #panel h2{font-size:26px}#detail{font-size:14px}
+ #choices.shop{grid-template-columns:repeat(3,1fr)}
+ #choices.shop .offer{display:grid}
+ #choices.shop .main{grid-column:1/-1}
+}
+@media(max-width:349px){#controls{gap:4px;padding-inline:4px}#pad{gap:4px}#lift{min-width:60px;font-size:12px}#goal{font-size:11px}#note{font-size:12px}}
+#intro #region{background:#101b33db;border:1px solid #ffd0737a;color:var(--amber);font-size:14px;min-height:38px;box-shadow:none;border-radius:25px}
+@media(max-height:420px){#intro #record{display:none}}
+</style>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="description" content="Mine ore, upgrade your rig and bring three cores home. Master four thermal relays, refreezing tunnels and fissures on Frost Fault.">
+<link rel="author" href="https://og-deep-drill.tituspainework.workers.dev/source/">
+<script src="/install.js" defer></script>
+</head>
+<body>
+<canvas id="mine" aria-label="Mining rig in a network of tunnels. Move with arrows, W A S D, or the controls below."></canvas>
+<main id="landing">
+ <h1>DEEP<span>DRILL</span></h1>
+ <div id="intro">
+  <button id="region">Kestrel Valley · Switch map</button>
+  <p>Dig for ore, build a stronger rig and bring all three ancient cores to the surface.</p>
+  <button id="play" class="main"></button>
+  <div class="mono" id="record"></div>
+ </div>
+</main>
+<header>
+ <div id="brand" hidden>DEEP <span>DRILL</span></div>
+ <div id="cash" hidden></div>
+ <button class="icon" id="sound" aria-label="Sound effects"><svg viewBox="0 0 24 24"><path d="M10 4 5 9H2v6h3l5 5Z"/><path class="sound" d="M15 8q4 4 0 8m4-11q7 7 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button class="icon" id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+</header>
+<div id="hud" hidden>
+ <div><div class="label">Depth</div><div id="depth"></div></div>
+ <div><div id="power" class="mono"></div><div class="track"><div id="charge"></div></div></div>
+ <div><div class="label">Cargo</div><div id="cargo" class="mono"></div></div>
+</div>
+<div id="controls" hidden>
+ <div id="note" role="status"></div>
+ <div id="radar"><div id="goal"></div><b id="pointer" class="mono"></b></div>
+ <div id="pad">
+  <button aria-label="Move up" data-dir="3"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+  <button aria-label="Move left" data-dir="2"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button aria-label="Move down" data-dir="1"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+  <button aria-label="Move right" data-dir="0"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+ </div>
+ <button id="lift" class="main"></button>
+</div>
+<div id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="headline">
+ <div class="eyebrow" id="tag"></div><h2 id="headline"></h2>
+ <p id="detail"></p><div id="choices"></div><button id="back">Resume</button>
+</div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('mine');let c=canvas.getContext('2d',{alpha:false});
+const cols=27,rows=60,dx=[1,0,-1,0],dy=[0,1,0,-1];
+const ore={c:['Copper',18,'#ff904d'],g:['Gold',38,'#ffcf46'],t:['Turquoise',64,'#42ebdf'],p:['Amethyst',92,'#d49bff']};
+const strata=['Sandstone','Slate','Ember rock','Obsidian'];
+const amber='#ffcb56',mint='#75f2cf',rose='#ff7665';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,D,tile,wide,mapTop,mapBottom,mapLeft,mapRight,mode='home',rig,audio,sound=true,record,held=null;
+let clock=0,stepTime=0,face=1,camX,camY,puffs=[],path=[],returnPath=[],notice='',noticeEnd=0;
+function read(k){try{return JSON.parse(localStorage.getItem('deep-drill-v1-'+k))}catch{return null}}
+function write(k,value){try{localStorage.setItem('deep-drill-v1-'+k,JSON.stringify(value))}catch{}}
+let ice=read('region')===true;
+const slot=key=>ice?'ice-'+key:key;
+record=read(slot('record'));sound=read('sound')!==false;
+function fx(hz,ratio=.4,d=.13,amp=.05){
+ if(!sound)return;
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.type='triangle';o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(hz*ratio,t+d);
+  g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(audio.destination);o.start();o.stop(t+d)
+ }catch{}
+}
+function create(seed=Math.floor(Math.random()*2e9)+1){
+ let state=seed;
+ const rand=()=>((state=state*16807%2147483647)/2147483647);
+ const map=[];
+ for(let y=0;y<=rows;y++){
+  const row=[];
+  for(let x=0;x<cols;x++){
+   const roll=rand(),kind=Math.floor((y-1)/15);
+   const bonus=['g','t','p','p'][kind];
+   row.push(y===0?' ':roll<.055?bonus:roll<.23?'cgtp'[kind]:roll<.274?'f':
+    roll<.34&&y>5?'l':roll<.47?'r':roll<.51&&y>6?' ':'.')
+  }
+  map.push(row)
+ }
+ map[1][13]='c';map[2][13]='.';map[3][13]='g';map[1][14]='f';map[3][11]='c';
+ const switches=[];
+ if(ice){
+  for(let y=1;y<=rows;y++)for(let x=0;x<cols;x++){
+   if(map[y][x]==='.'&&rand()<.23)map[y][x]='i';
+   if(map[y][x]==='l')map[y][x]=rand()<.5?'v':'l';
+  }
+  map[2][13]='i';map[4][13]='v';
+  for(const [i,y] of [7,21,37,52].entries()){
+   const x=[10,17,8,16][i];
+   map[y][x]='k';switches.push({x,y,on:false})
+  }
+ }
+ const cores=(ice?[13,28,43,58]:[14,33,56]).map((y,i)=>{
+  const x=ice?[16,9,15,10][i]:Math.floor(rand()*13)+7;
+  map[y][x]='*';return {x,y,state:'buried'}
+ });
+ return {seed,map,cores,switches,x:13,y:0,tank:0,bit:0,hold:0,fuel:36,credits:0,goods:[],dives:0,steps:0,deepest:0,earnings:0}
+}
+const capacity=()=>36+rig.tank*18;
+const storage=()=>5+rig.hold*4;
+const depthLimit=()=>15*(rig.bit+1);
+const tier=y=>Math.max(0,Math.floor((y-1)/15));
+function save(){write(slot('run'),rig)}
+function tutorial(){
+ if(ice)return 'Find a blue relay in each layer to thaw the next core.';
+ return rig.y?'Dig into crystals for ore. Lift follows open tunnels.':'Move down to dig. Return to sell ore and refuel.'
+}
+function prompt(msg,seconds=2.1){
+ notice=msg;noticeEnd=clock+seconds;$('note').textContent=msg
+}
+function controls(on){
+ for(const id of ['brand','cash','pause','hud','controls'])$(id).hidden=!on;
+ $('landing').hidden=on
+}
+// Breadth-first search follows only open tiles, even when the rig enters a loop.
+function route(){
+ if(!rig.y)return [];
+ const start=rig.y*cols+rig.x;
+ const queue=[start],came=new Map([[start,null]]);
+ for(let i=0;i<queue.length;i++){
+  const at=queue[i],x=at%cols,y=Math.floor(at/cols);
+  if(!y){
+   const way=[];
+   for(let j=at;j!==start;j=came.get(j))way.push(j);
+   return way.reverse()
+  }
+  for(let d=0;d<4;d++){
+   const u=x+dx[d],v=y+dy[d],next=v*cols+u;
+   if(rig.map[v]?.[u]===' '&&!came.has(next)){came.set(next,at);queue.push(next)}
+  }
+ }
+ return []
+}
+const price=()=>(returnPath.length*.3);
+function hud(){
+ returnPath=route();
+ $('cash').textContent='◆ '+rig.credits;
+ $('depth').textContent=rig.y+' m';
+ $('power').innerHTML='<span>FUEL</span><span>'+Math.ceil(rig.fuel)+' / '+capacity()+'</span>';
+ $('charge').style.transform='scaleX('+Math.max(0,rig.fuel/capacity())+')';
+ $('charge').style.background=rig.fuel<price()+6?rose:mint;
+ $('cargo').textContent=rig.goods.length+' / '+storage();
+ $('cargo').style.color=rig.goods.length===storage()?amber:'#eeeef7';
+ const bur=rig.cores.find(t=>t.state==='buried'),has=rig.cores.some(t=>t.state==='carried');
+ const key=ice&&bur?rig.switches[rig.cores.indexOf(bur)]:null;
+ $('goal').textContent=key&&!key.on&&!has?'Relay '+(rig.cores.indexOf(bur)+1):'Cores  '+rig.cores.filter(t=>t.state==='safe').length+' / '+rig.cores.length;
+ const target=has||!bur?null:key&&!key.on?key:bur;
+ const delta=target?target.x-rig.x:0;
+ $('pointer').textContent=target?(delta<0?'← '+(-delta):delta>0?delta+' →':'◆')+'  '+(target.y<rig.y?'↑':target.y>rig.y?'↓':'')+Math.abs(target.y-rig.y):'↑ Base';
+ $('lift').innerHTML=rig.y?'Lift<small>↑ '+price().toFixed(1)+'</small>':'Depot';
+ $('lift').disabled=mode==='return';
+ $('lift').style.background=price()>rig.fuel+.001?rose:amber
+}
+function release(){
+ held=null;document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))
+}
+function dialog(type,tag,heading,desc,actions,back=null){
+ release();mode=type;
+ $('overlay').hidden=false;$('pause').disabled=$('sound').disabled=true;
+ $('tag').textContent=tag;$('headline').textContent=heading;$('detail').textContent=desc;
+ const choices=$('choices');choices.replaceChildren();choices.className=type;
+ $('back').hidden=!back;$('back').onclick=back;
+ for(const [text,action,description,cost] of actions){
+  const b=document.createElement('button');b.textContent=text;
+  if(description){
+   b.className='offer';b.innerHTML='<span>'+text+'<small>'+description+'</small></span><b>'+(cost?'◆ '+cost:'Max')+'</b>';
+   b.disabled=!cost||cost>rig.credits
+  }else if(!choices.querySelector('.main'))b.className='main';
+  b.onclick=action;choices.append(b)
+ }
+ choices.querySelector('.main')?.focus({preventScroll:true})
+}
+function resume(){
+ mode='play';$('overlay').hidden=true;$('pause').disabled=$('sound').disabled=false;
+ hud();layout();stepTime=clock+.08
+}
+function start(fresh=false){
+ rig=fresh?create():read(slot('run'))||create();puffs=[];path=[];face=1;camX=rig.x;camY=rig.y;
+ bake();controls(true);resume();save();prompt(tutorial(),4);
+ if(rig.y&&rig.fuel<.299){stranded();return}
+ fx(180,2.5,.22)
+}
+function restart(){
+ dialog('confirm','New expedition','Retire this rig?','Starting a new valley replaces your current tunnels and equipment.',[
+  ['Keep mining',resume],['Start over',()=>start(true)]
+ ])
+}
+function pause(){
+ if(mode==='pause'){resume();return}
+ if(mode!=='play')return;
+ dialog('pause','Expedition paused','Field manual',
+  ice?'Arrows or WASD drill. Find the blue relay in each layer before extracting its frozen core. Ice is cheap to cut but freezes again after a lift. Drill explosive fissures to clear nearby rock. E returns to the depot.':'Arrows or WASD drill. The arrows show how many tiles to the next core. Lift (E) takes the shortest open tunnel home. At the depot, trade ore and upgrade your drill.\n\nGreen cells refuel you. Hot red rock costs 7 fuel. Calling rescue leaves cargo behind.',
+  [['Resume',resume],['New expedition',restart],['Save and exit',()=>{save();home()}]])
+}
+function depot(desc='Refueled. Spend credits on permanent upgrades for this expedition.'){
+ const offers=[
+  ['Drill head','bit',[110,240,420],'Drill to '+Math.min(60,depthLimit()+15)+' m'],
+  ['Fuel tank','tank',[70,145,280,480],'Carry '+(capacity()+18)+' fuel'],
+  ['Cargo bay','hold',[65,160,330],'Store '+(storage()+4)+' minerals']
+ ];
+ const rows=offers.map(([title,key,prices,info])=>{
+  const cost=prices[rig[key]];
+  const buy=()=>{
+   if(!cost||rig.credits<cost)return;
+   rig.credits-=cost;rig[key]++;rig.fuel=capacity();save();hud();fx(620,2,.28);
+   depot(title+' upgraded. Your rig is ready.')
+  };
+  return [title,buy,cost?info:'Fully upgraded',cost]
+ });
+ rows.push(['Return to rig',()=>{resume();prompt('Fuel full  ·  Drill rated to '+depthLimit()+' m')}]);
+ dialog('shop','Expedition '+Math.max(1,rig.dives)+'  /  Surface depot','◆ '+rig.credits+' credits',desc,rows)
+}
+function freeze(){
+ if(!ice)return;
+ for(const cell of rig.frost||[])if(rig.map[cell.y][cell.x]===' ')rig.map[cell.y][cell.x]='i';
+ rig.frost=[];bake()
+}
+function deliver(){
+ freeze();
+ const value=rig.goods.reduce((total,ch)=>total+ore[ch][1],0);
+ let found=0;
+ for(const core of rig.cores)if(core.state==='carried'){core.state='safe';found++}
+ const money=value+found*175;
+ rig.fuel=capacity();rig.credits+=money;rig.earnings+=money;rig.dives++;rig.goods=[];hud();
+ if(rig.cores.every(t=>t.state==='safe')){
+  write(slot('run'),null);
+  const better=!record||rig.steps<record;
+  if(better){record=rig.steps;write(slot('record'),record)}
+  fx(240,4,.64,.11);
+  dialog('win',better?'New route record':'Expedition complete','All cores recovered',
+   rig.dives+' dives  ·  '+rig.earnings+' credits earned\n'+rig.steps+' moves  ·  Best '+record,
+   [['Explore a new valley',()=>start(true)],['Main menu',home]]);
+  return
+ }
+ save();fx(480,1.7,.25);
+ depot((found?found+' core'+(found===1?'':'s')+' secured. ':'')+'Sold ore for ◆ '+value+(found?' and earned ◆ '+found*175+' in core bounties':'')+'. Tank refilled.')
+}
+function rescue(){
+ freeze();
+ for(const core of rig.cores)if(core.state==='carried'){
+  core.state='buried';rig.map[core.y][core.x]='*'
+ }
+ rig.goods=[];rig.fuel=capacity();rig.x=13;rig.y=0;rig.dives++;camX=13;camY=0;
+ bake();save();hud();depot('Rig recovered. Your tunnels and upgrades are intact. Leave enough fuel for the lift.')
+}
+function stranded(){
+ fx(112,.25,.54,.1);
+ dialog('lost','Recovery team','Out of fuel','Rescue returns your rig to the depot. You lose unbanked ore. Any loose cores return to their original locations.',
+  [['Recover rig',rescue]])
+}
+function lift(){
+ if(mode!=='play')return;
+ if(!rig.y){depot();return}
+ if(rig.fuel+.001<price()){
+  dialog('risk','Fuel reserve','Lift out of range','Find a green fuel cell or call rescue. Rescue costs all unbanked ore and resets loose cores.',[['Keep digging',resume],['Call rescue',rescue]]);
+  return
+ }
+ release();path=returnPath.slice();mode='return';prompt('Lift engaged  ·  Following your tunnels',100);stepTime=clock;hud();fx(126,3,.33)
+}
+function burst(x,y,col){
+ if(reduced)return;
+ for(let i=0;i<9;i++)puffs.push({x,y,vx:Math.random()*4-2,vy:Math.random()*-3,ttl:.2+Math.random()*.2,col})
+}
+function dig(d){
+ if(mode!=='play')return;
+ const x=rig.x+dx[d],y=rig.y+dy[d],block=rig.map[y]?.[x];
+ face=d;stepTime=clock+.129;
+ if(!block){
+  if(rig.y===0&&d===3)depot();
+  else prompt('Valley boundary');
+  release();return
+ }
+ if(y>depthLimit()){
+  prompt('Stronger drill required. Upgrade at the depot.');fx(114);release();return
+ }
+ if(ice&&block==='*'){
+  const id=rig.cores.findIndex(t=>t.x===x&&t.y===y);
+  if(!rig.switches[id].on){
+   prompt('Frozen core. Find its blue relay first.',3);fx(114);release();return
+  }
+ }
+ const open=block===' ',cost=block==='i'?.65:open?(y===0?0:.3):block==='l'?7:block==='r'?3:2;
+ if(ore[block]&&rig.goods.length>=storage()){
+  prompt('Cargo full. Lift to the depot to sell ore.');release();fx(154);return
+ }
+ if(cost>rig.fuel+.001){
+  prompt('Not enough fuel for this tile. Use the lift.',3);release();fx(100);return
+ }
+ const oldY=rig.y;
+ rig.x=x;rig.y=y;rig.fuel=Math.max(0,rig.fuel-cost);rig.steps++;
+ rig.map[y][x]=' ';rig.deepest=Math.max(rig.deepest,y);
+ if(!open){
+  stepTime=clock+(block==='r'?.265:.178);
+  burst(x,y,ore[block]?.[2]||'#efbe91');
+  if(ore[block]){
+   rig.goods.push(block);
+   prompt(ore[block][0]+'  +'+ore[block][1]+(rig.goods.length===storage()?'  ·  Cargo full':''));fx(450,1.8)
+  }else if(block==='i'){
+   (rig.frost??=[]).push({x,y});stepTime=clock+.087;
+   prompt('Glacier ice refreezes after every trip.');fx(370,1.28)
+  }else if(block==='v'){
+   for(let j=Math.max(1,y-2);j<=Math.min(y+2,depthLimit());j++){
+    for(let i=Math.max(0,x-2);i<=Math.min(cols-1,x+2);i++){
+     if('.rl'.includes(rig.map[j][i])){
+      rig.map[j][i]=' ';burst(i,j,'#a6eeff')
+     }
+    }
+   }
+   prompt('Fissure opened. Nearby rock shattered.');fx(121,.27,.31)
+  }else if(block==='k'){
+   rig.switches.find(t=>t.x===x&&t.y===y).on=true;rig.credits+=85;
+   prompt('Thermal relay active. Core thawed. +85 credits',3);fx(400,2.25,.3)
+  }else if(block==='f'){
+   rig.fuel=Math.min(capacity(),rig.fuel+14);prompt('Fuel cell  ·  +14 fuel');fx(240,3,.2)
+  }else if(block==='*'){
+   rig.cores.find(core=>core.x===x&&core.y===y).state='carried';
+   prompt('Core acquired  ·  Return to base for ◆ 175',4);fx(475,2.3,.42,.08)
+  }else if(block==='l'){prompt('Heat vent  ·  −7 fuel');fx(164,.22,.28,.09)}
+  else fx(130,.34,.089,.04)
+ }
+ if(!y&&oldY){deliver();return}
+ if(!y)rig.fuel=capacity();
+ hud();save();
+ if(rig.fuel<.299){stranded();return}
+ if(rig.fuel<price()+4&&rig.y)prompt('Low fuel. Lift needs '+price().toFixed(1)+' to reach home.',3)
+}
+function steer(dir){
+ if(mode!=='play')return;
+ release();held=dir;document.querySelector('[data-dir="'+dir+'"]').classList.add('pressed');
+ dig(held)
+}
+function update(dt){
+ clock+=dt;
+ if(mode==='return'&&clock>=stepTime){
+  const pos=path.shift();
+  rig.x=pos%cols;rig.y=Math.floor(pos/cols);face=3;
+  rig.fuel=Math.max(0,rig.fuel-.3);rig.steps++;
+  stepTime=clock+.045;hud();
+  if(!rig.y){deliver();return}
+ }
+ if(mode==='play'&&held!==null&&clock>=stepTime)dig(held);
+ if(mode==='play'&&notice&&clock>noticeEnd){
+  notice='';$('note').textContent=rig.y?strata[tier(rig.y)]+'   ·   Drill limit '+depthLimit()+' m':tutorial()
+ }
+ const t=reduced?1:Math.min(1,dt*16);
+ camX+=(rig.x-camX)*t;camY+=(rig.y-camY)*t;
+ puffs=puffs.filter(p=>(p.ttl-=dt)>0);
+ for(const p of puffs){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=dt*11}
+}
+$('region').onclick=()=>{ice=!ice;write('region',ice);record=read(slot('record'));home()};
+function home(){
+ $('region').textContent=ice?'Frost Fault · Switch map':'Kestrel Valley · Switch map';
+ document.querySelector('#intro p').textContent=ice?'Wake four thermal relays and recover the frozen cores before your tunnels refreeze.':'Dig for ore, build a stronger rig and bring all three ancient cores to the surface.';
+ release();mode='home';rig=create(18393);camX=13;camY=0;face=0;puffs=[];
+ $('play').textContent=read(slot('run'))?'Continue expedition':'Start drilling';
+ $('record').textContent=record?'Best route  ·  '+record+' moves':ice?'4 relays  ·  4 cores  ·  60 m':'3 cores  ·  4 strata  ·  60 m';
+ bake();controls(false);$('overlay').hidden=true;$('sound').disabled=false;layout()
+}
+const palettes=[
+ ['#a85549','#ce7551','#e4985d','#73383d','#8f4647'],
+ ['#514878','#7567a1','#9786c7','#312953','#3d375d'],
+ ['#933644','#b94149','#e26347','#552537','#6c3045'],
+ ['#274063','#386187','#5383a1','#172139','#203353']
+];
+const shade='#1a172b',light='#fff6c9';
+function box(x,y,w,h,color){
+ c.fillStyle=color;c.fillRect(x,y,w,h)
+}
+function shape(color,...pts){
+ c.fillStyle=color;c.beginPath();c.moveTo(pts[0],pts[1]);
+ for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill()
+}
+function halo(x,y,r,col){
+ const g=c.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');
+ box(x-r,y-r,r*2,r*2,g)
+}
+function lightField(x0,y0,x1,y1,colors){
+ const g=c.createLinearGradient(x0,y0,x1,y1);
+ colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+}
+function gem(col,x=0,y=0,s=1){
+ c.save();c.translate(x,y);c.scale(s,s);
+ shape(shade,-10,-4,-5,-9,5,-9,10,-4,0,10);
+ shape(col,-9,-4,-5,-8,5,-8,9,-4,0,8);
+ shape('#ffffffe0',-9,-4,-5,-8,2,-8,-3,-4);
+ shape('#ffffff7d',-3,-4,1,-8,6,-4);
+ shape('#00000047',9,-4,4,-4,0,8);
+ shape('#ffffff56',-9,-4,-4,-4,0,8);c.restore()
+}
+function rock(x,y,id){
+ const p=palettes[tier(y)],m=(x*19+y*47+x*y*31)%37;
+ box(-12,-12,24.1,24.1,p[3]);
+ box(-11.7,-11.5,23.4,21,p[0]);
+ shape(p[1],-11,-11,11,-11,11,-3-m%6,4,3-m%8,-3,1-m%5,-9,3-m%4,-11,2);
+ box(-11,-11,22,1,p[2]);
+ box(-10,6,5,2,p[4]);box(1,8,7,1,p[4]);
+ for(let i=0;i<4;i++)box(-10+(m*(i+7)+i*13)%16,-9+(m*7+i*19)%15,2+(i+m)%3,1+(i+m)%2,i%2?p[4]:p[2]);
+ if(id==='i'){
+  box(-12,-12,24,24,'#5a8eaf');box(-11,-11,22,21,'#86deee');
+  shape('#cbffff',-11,-11,11,-11,-11,5);shape('#60bddf',11,-8,11,10,-10,10);
+  box(-6,-7,9,2,light);box(1,6,7,1,'#d8faff')
+ }else if(id==='k'){
+  box(-11,-11,22,22,'#0f2446');halo(0,0,25,'#75d5ffad');
+  box(-1,-7,2,16,'#c5ffff');box(-5,6,10,2,mint);
+  for(const s of [-1,1]){box(s*4-1,-6,2,6,light);box(s*8-1,-8,2,10,'#68fcff')}
+  box(-2,-7,4,4,'#fff')
+ }else if(id==='v'){
+  box(-11,-11,22,22,'#342b65');halo(0,0,15,'#bf70ee');
+  for(let i=0;i<4;i++){c.rotate(Math.PI/2);shape('#f1b6ff',0,0,5,-10,5,-6,10,-8,6,-3)}
+  gem('#d994ff',0,0,.56)
+ }else if(id==='r'){
+  shape(p[3],-10,-5,-4,-10,5,-10,10,-4,9,5,3,9,-6,7,-10,3);
+  shape('#927d88',-10,-5,-4,-10,5,-10,10,-4,3,1,-6,1);
+  shape('#595263',-10,-5,-6,1,3,1,9,-3,7,5,0,7,-8,4);
+  box(-6,-7,8,2,'#b6a398')
+ }else if(ore[id]){
+  const col=ore[id][2];
+  halo(-1,0,15,col+'85');
+  gem(col,-4,-3,.73);gem(col,4,2,.75);gem(col,-5,6,.39)
+ }else if(id==='l'){
+  box(-11,-11,22,21,'#532330');
+  for(let i=0;i<3;i++){
+   const x=-11+i*8;
+   shape('#ff5636',x,-11,x+6,-8,x+2,-2,x+7,4,x+6,10,x+1,6,x-1,-2,x+3,-8);
+   box(x+2,-4,2,5,'#ffd978')
+  }
+  halo(0,0,16,'#ff612da8')
+ }else if(id==='f'){
+  halo(0,0,22,'#51fec590');box(-6,-8,12,17,shade);box(-2,-10,4,2,shade);
+  box(-5,-7,10,14,mint);shape('#105548',2,-6,-4,1,0,1,-2,6,4,-1,1,-1)
+ }else if(id==='*'){
+  halo(0,0,29,'#ffd342dd');box(-8,-8,16,16,shade);box(-7,-7,14,14,amber);box(-5,-5,10,10,'#752d66');
+  gem('#fc6abc',0,0,.63)
+ }
+}
+// Cache the underground tiles so long lift rides only redraw the visible map.
+let terrain;
+function bake(){
+ const off=document.createElement('canvas');
+ off.width=24*cols*2;off.height=24*rows*2;
+ terrain=off;const g=off.getContext('2d');g.scale(2,2);
+ const main=c;c=g;
+ try{for(let y=1;y<=rows;y++)for(let x=0;x<cols;x++){
+  c.save();c.translate(24*x+12,24*y-12);rock(x,y,rig.map[y][x]);c.restore()
+ }
+ }finally{c=main}
+}
+function surface(w,h,time){
+ box(0,0,w,h,lightField(0,0,0,h,ice?['#11265b','#155fa1','#67bdbc','#bbffff']:['#57437e','#b85270','#ff975e','#ffe179']));
+ const sunX=w*.69,sunY=h*.55,r=Math.min(h*.27,w*.215);
+ halo(sunX,sunY,r*1.8,'#ffe377a9');
+ for(let j=-r;j<r;j+=1){
+  const width=Math.sqrt(r*r-j*j);
+  if(j>r*.12&&Math.floor(j)%5===0)continue;
+  box(sunX-width,sunY+j,width*2,1.2,'#fff599')
+ }
+ for(let j=0;j<20;j++){
+  const x=(j*43+time*(j%3+1)*.8)%(w+44)-44;
+  box(x,h*(.12+(j*31%55)*.01),10+j%5*7,1+j%3,'#ffe8aa54')
+ }
+ for(let i=0;i<3;i++){
+  const tone=['#c1585c','#913958','#4a2a49'][i];
+  for(let j=0;j<w+56;j+=34){
+   const d=h*(.15+(2-i)*.083+.085*Math.sin(j*.16+i*18));
+   const left=j-27;
+   shape(tone,left-24,h,left+3,h-d*.78,left+7,h-d,left+21,h-d,left+24,h-d*.69,left+55,h);
+   shape('#ffffff11',left+16,h-d,left+21,h-d,left+24,h-d*.69,left+55,h,left+22,h)
+  }
+ }
+}
+function outpost(x,y){
+ c.save();c.translate(x,y);
+ for(const i of [-1,1]){
+  c.save();c.scale(i,1);
+  box(39,-23,39,23,shade);box(42,-27,32,5,shade);box(45,-21,27,4,'#ae5854');
+  box(47,-16,22,16,'#483156');box(52,-13,13,13,'#211b36');
+  box(70,-42,2,17,shade);box(67,-42,8,2,shade);
+  box(70,-44,2,2,amber);
+  for(let j=0;j<3;j++)box(46+j*8,-20,5,2,mint);
+  box(36,-7,7,7,'#764353');box(37,-6,5,1,amber);
+  for(let j=0;j<8;j++)box(11+j*3,-2,2,2,j%2?amber:shade);
+  c.restore()
+ }
+ box(-81,-59,3,59,shade);box(-90,-56,22,3,shade);
+ shape(shade,-95,-67,-86,-62,-76,-62,-66,-68,-70,-60,-80,-55,-90,-59);
+ box(-82,-65,2,6,shade);box(-83,-67,4,3,rose);
+ for(let i=0;i<4;i++){
+  box(83+2*i,-8*i-8,23-4*i,8,shade);box(84+2*i,-8*i-7,17-4*i,4,'#873748')
+ }
+ c.restore()
+}
+function drill(x,y,k){
+ c.save();c.translate(x,y);c.scale(k,k);
+ if(mode==='home')c.translate(0,Math.sin(clock*2)*.35);
+ const blue='#194458',steel='#80869d';
+ // Tracked drive, braced cab, articulated carbide bit.
+ box(-11,2,22,8,shade);box(-10,3,20,5,'#51455a');
+ for(let j=-8;j<9;j+=4){box(j-1,4,3,3,shade);box(j,5,1,1,'#a99db5')}
+ box(-8,-8,15,12,shade);box(-6,-11,11,3,shade);box(-6,-10,10,2,amber);
+ box(-6,-8,11,7,blue);box(-5,-8,9,5,'#36b6c1');box(-5,-8,6,1,'#b4fff9');
+ shape('#9ffbec',-4,-8,-1,-8,-5,-4,-5,-6);
+ box(-11,-4,22,7,shade);box(-10,-3,20,5,'#f18a26');box(-9,-3,18,3,amber);
+ box(-9,-7,2,5,shade);box(-10,-9,3,2,steel);box(-4,1,8,1,shade);
+ box(-3,-13,5,2,shade);box(-2,-14,3,2,rose);halo(0,-13,5,'#ff8a3566');
+ box(-9,-2,2,2,light);box(7,-2,2,2,light);
+ c.rotate(face*Math.PI/2);
+ box(5,-3,6,6,shade);box(6,-2,4,4,steel);box(7,-2,1,4,light);
+ shape(shade,9,-6,17,0,9,6);
+ shape('#808598',10,-5,16,0,10,5);
+ shape('#c9deec',10,-4,16,0,10,0);
+ const j=Math.floor(clock*12)%2;box(11+j,-3,1,6,shade);box(13+j,-1,1,2,shade);
+ c.restore()
+}
+function layout(){
+ wide=W/H>=1.3&&H<=645;
+ const intro=mode==='home';
+ mapTop=intro||wide?0:$('hud').getBoundingClientRect().bottom+12;
+ mapBottom=intro||wide?H:$('controls').getBoundingClientRect().top-4;
+ mapLeft=!intro&&wide?W*.19:0;mapRight=!intro&&wide?W*.73:W;
+ tile=intro?Math.max(34,Math.min(H*.128,W*.16)):Math.max(23,Math.min((mapRight-mapLeft)/9.3,(mapBottom-mapTop)/7.2,62))
+}
+function resize(){
+ W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio,2,2048/Math.max(W,H));
+ canvas.width=W*D;canvas.height=H*D;c.setTransform(D,0,0,D,0,0);
+ c.imageSmoothingEnabled=false;layout()
+}
+function paint(){
+ const intro=mode==='home';
+ box(0,0,W,H,'#121321');
+ c.save();c.beginPath();c.rect(mapLeft,mapTop,mapRight-mapLeft,mapBottom-mapTop);c.clip();
+ c.translate(mapLeft,mapTop);c.scale(tile/24,tile/24);
+ const w=(mapRight-mapLeft)*24/tile,h=(mapBottom-mapTop)*24/tile;
+ const anchor=wide&&intro?.72:.5;
+ const left=w*anchor-camX*24,ground=h*(intro?.56:.44)-camY*24;
+ box(0,0,w,h,'#1f1c34');
+ if(ground>0){
+  surface(w,ground,reduced?0:clock);
+  outpost(left+13*24,ground)
+ }
+ const low=Math.max(1,Math.floor(-ground/24)+1),high=Math.min(rows,Math.ceil((h-ground)/24));
+ for(let y=low;y<=high;y++){
+  for(let x=Math.floor(-left/24);x<=Math.ceil((w-left)/24);x++){
+   const px=left+24*x,py=ground+24*(y-.5);
+   if(x<0||x>=cols){
+    if(intro){
+     const i=(x+cols*10)%cols;c.drawImage(terrain,i*48,(y-1)*48,48,48,px-12,py-12,24.15,24.15)
+    }else{
+     box(px-12,py-12,24.1,24.1,'#101423');box(px-9,py-9,18,18,'#1a1d31')
+    }
+   }else if(rig.map[y][x]===' '){
+    box(px-12,py-12,24.2,24.2,palettes[tier(y)][3]+'55');
+    box(px-10,py-10,20,20,'#0f10245a');
+    if(rig.map[y-1][x]!==' ')box(px-12,py-12,24,2,'#080d1b8a')
+   }else c.drawImage(terrain,x*48,(y-1)*48,48,48,px-12,py-12,24.2,24.2)
+  }
+ }
+ if(ground>0)box(0,ground,w,1.7,'#ffbc63');
+ if(!intro){
+  for(const core of rig.cores){
+   const y=ground+24*(core.y-.5);
+   if(core.state!=='buried'||y<0||y>h)continue;
+   const x=left+24*core.x;
+   const radius=14+(reduced?0:Math.sin(clock*4)*2);
+   c.strokeStyle='#ffec86';c.lineWidth=1;c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.stroke()
+  }
+  const limit=ground+depthLimit()*24;
+  if(limit<h&&limit>-10){
+   box(0,limit,w,2,shade);
+   for(let n=0;n<w;n+=9)shape(amber,n,limit,n+4,limit,n+2,limit+2,n-2,limit+2)
+  }
+ }
+ const sx=left+rig.x*24,sy=ground+rig.y*24-12;
+ if(!intro&&rig.y){
+  const shade=c.createRadialGradient(sx,sy,40,sx,sy,Math.min(w,h)*.81);
+  shade.addColorStop(0,'#070d1e00');shade.addColorStop(1,'#090918c9');box(0,0,w,h,shade);
+  halo(sx,sy,48,'#ffe88d47');
+  for(const pos of returnPath)box(left+(pos%cols)*24-1,ground+Math.floor(pos/cols)*24-13,2,2,'#97e4f284')
+ }
+ if(intro)box(sx-25,ground-4,50,4,shade);
+ drill(sx,sy-(intro?10:0),intro?1.86:1);
+ for(const p of puffs)box(left+p.x*24,ground+(p.y-.5)*24,2,2,p.col);
+ c.restore()
+}
+$('play').onclick=()=>start();$('pause').onclick=pause;$('lift').onclick=lift;
+$('sound').setAttribute('aria-pressed',sound);
+$('sound').onclick=()=>{sound=!sound;write('sound',sound);$('sound').setAttribute('aria-pressed',sound);fx(260,2)};
+for(const btn of document.querySelectorAll('[data-dir]')){
+ btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);e.preventDefault();steer(+btn.dataset.dir)};
+ btn.onclick=e=>{if(!e.detail){steer(+btn.dataset.dir);release()}};
+ btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=release
+}
+canvas.onpointerdown=e=>{
+ if(mode!=='play'||e.clientX<mapLeft||e.clientX>mapRight||e.clientY<mapTop||e.clientY>mapBottom)return;
+ const x=e.clientX-(mapLeft+mapRight)/2;
+ const y=e.clientY-mapTop-(mapBottom-mapTop)*.44+tile*.5;
+ canvas.setPointerCapture(e.pointerId);
+ steer(Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?1:3))
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
+const keyMap={d:0,arrowright:0,s:1,arrowdown:1,a:2,arrowleft:2,w:3,arrowup:3};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase();
+ if(k in keyMap&&mode==='play'){e.preventDefault();if(!e.repeat)steer(keyMap[k]);return}
+ if(e.repeat)return;
+ if((k==='enter'||k===' ')&&mode==='home'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}
+ if(k==='p'||k==='escape'){
+  if(mode==='shop'||mode==='risk'||mode==='confirm')resume();else pause()
+ }
+ if(k==='e')lift();
+ if(k==='m')$('sound').click()
+});
+document.addEventListener('keyup',e=>{if(keyMap[e.key.toLowerCase()]===held)release()});
+function blurGame(){release();if(mode==='play')pause()}
+window.addEventListener('blur',blurGame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)blurGame()});
+window.addEventListener('resize',resize);
+let last=0;
+function frame(t){
+ const dt=Math.min(.06,(t-last)*.001);
+ if(dt>=.014){
+  last=t;if(['play','home','return'].includes(mode)){update(dt);paint()}
+ }
+ requestAnimationFrame(frame)
+}
+resize();home();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
