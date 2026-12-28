@@ -223,7 +223,7 @@ function game(){
  draw(){let size=962/N;
  for(let k of all){let a=Math.floor(k/100),b=k%100,[x,y]=P(a),[u,v]=P(b),on=S.edges.includes(k);
  line(x,y,u,v,on?A+'40':'#ffffff14',on?32:14);line(x,y,u,v,on?A:'#696079',on?14:4);
- hit(k,(x+u)/2,(y+v)/2,x===u?size*.54:size*.88,y===v?size*.54:size*.88)}
+ hit(k,(x+u)/2,(y+v)/2,x===u?size*.78:size*.96,y===v?size*.78:size*.96)}
  keys(N*N).forEach(i=>circle(...P(i),10,W));
  for(let i of numbers){let [x,y]=P(v(i)),m=count(plan,i);label(m,x+size/2,y+size/2,size*.38,match(i)?B:count(S.edges,i)>m?RED:W)}
  },tap(k){if(S.edges.includes(k))S.edges.splice(S.edges.indexOf(k),1);else S.edges.push(k);return true},
