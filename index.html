@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ede3cc">
+<title>Inkbound · OG Games</title>
+<style>
+:root{--paper:#f5ecd5;--ink:#222325;--red:#a7352b;--jade:#146254;--rule:#65543d47;--side:min(94vw,53vh,550px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body{background:radial-gradient(ellipse at 51% 41%,#fff6de77,#7d562227 110%),repeating-linear-gradient(32deg,#91785704 0px 2px,#fff1c703 2px 5px),#f0e6cf;color:var(--ink);font:15px/1.38 system-ui,sans-serif;min-height:100vh;min-height:100dvh;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{border:1px solid var(--rule);font:inherit;font-weight:720;min-height:44px;min-width:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit;background:#fff9df5c;border-radius:8px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button:not(:disabled):hover{border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:not(:disabled):active{transform:translateY(2px)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{position:relative;display:grid;width:min(94%,550px);margin:auto;min-height:100vh;min-height:100dvh;align-content:center;justify-content:center;grid-template-columns:1fr;padding-block:max(env(safe-area-inset-top),12px) max(env(safe-area-inset-bottom),12px);gap:clamp(11px,2.3vh,28px)}
+header,#row,#info,#tools{display:flex;gap:8px;align-items:center}
+header>svg{width:35px;height:39px;color:var(--red);transform:rotate(-7deg)}
+header h1{font:italic 700 clamp(30px,8vw,42px)/1 Georgia,serif;letter-spacing:-.065em;margin-right:auto}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+#chapter{display:grid;gap:6px}
+#row,#info{justify-content:space-between}
+h2{font:700 clamp(26px,6vw,36px)/1.05 Georgia,serif;letter-spacing:-.05em}
+#shelf{background:none;border:0;margin:-4px -6px;font-size:13px}
+#shelf svg{width:16px}
+#row span,.eyebrow{font:800 11px/1.3 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+#info{border-bottom:1px solid var(--rule);padding-bottom:10px}
+#stats{font:600 13px/1.3 ui-monospace,monospace;white-space:nowrap}
+#goal{min-height:2.6em;font-size:15px;line-height:1.3;color:#514332;text-wrap:pretty}
+#board{position:relative;width:var(--side);height:var(--side);justify-self:center;box-shadow:0 15px 29px #4d2c181c;touch-action:none}
+canvas{position:absolute;width:100%;height:100%;inset:0;cursor:pointer}
+#panel{display:grid;gap:11px}
+#tools{display:grid;grid-template-columns:repeat(3,1fr)}
+#tools button{font-size:14px;padding-inline:6px}
+#walk{display:grid;gap:5px;grid-template-columns:repeat(5,1fr)}
+#walk button,.primary{background:var(--ink);color:var(--paper);min-height:51px;border:none;box-shadow:inset 0 -3px #0005,0 2px 3px #2a1d1377}
+#walk button:hover,.primary:hover{filter:brightness(1.3)}
+#walk button.help{outline:3px solid var(--red);outline-offset:2px}
+#walk #wait{font-size:14px;background:var(--jade)}
+#walk svg{width:25px;height:25px}
+#overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:safe center;justify-content:center;padding:14px;background:#24180f77;overflow:auto;backdrop-filter:blur(4px)}
+#card{width:min(100%,408px);margin:auto;display:grid;gap:15px;padding:clamp(18px,4vw,32px);background:var(--paper);border:1px solid #71583d;outline:1px solid #f6e6cb;outline-offset:3px;box-shadow:0 20px 60px #29180c7d;text-align:center}
+#card p{text-wrap:balance;white-space:pre-line;color:#534536}
+#choices{display:grid;gap:10px}
+#choices.list{grid-template-columns:repeat(4,1fr)}
+#choices.list button{font:bold 18px Georgia,serif;min-height:55px}
+.done{background:var(--jade);color:var(--paper)}
+.current{outline:2px solid var(--red);outline-offset:1px}
+#close{background:none;border:none}
+@media(min-width:860px) and (min-aspect-ratio:6/5),(min-aspect-ratio:13/10) and (max-height:570px){
+ :root{--side:min(56vw,89vh,671px)}
+ main{grid-template-columns:min(34vw,336px) var(--side);column-gap:min(5vw,80px);row-gap:clamp(16px,6vh,70px);width:100%;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ header,#chapter,#panel{grid-column:1;align-self:center}
+ header{align-self:end}#panel{align-self:start}
+ #board{grid-column:2;grid-row:1/4;align-self:center}
+ #chapter{gap:14px}
+ #info{display:grid;gap:14px}
+ header h1{font-size:min(4.4vw,46px)}
+ #goal{font-size:16px;min-height:3.9em}
+}
+@media(max-height:665px){
+ main{row-gap:8px;padding-block:8px}
+ #chapter,#panel{gap:6px}
+ #goal{font-size:13px;min-height:2.6em}
+ #info{padding-bottom:6px}
+ #walk button{min-height:45px}
+}
+@media(max-width:380px),(max-height:550px) and (min-aspect-ratio:13/10){
+ #tools button{font-size:0;gap:0}#stats{font-size:11px}#goal{font-size:13px}
+ #row span{font-size:10px}#shelf{font-size:0;gap:0}
+ header>svg{display:none}
+ h2{font-size:24px}
+}
+@media(max-height:550px) and (min-aspect-ratio:13/10){
+ main{grid-template-columns:39vw var(--side);column-gap:3vw}
+ :root{--side:min(52vw,91vh)}
+ #chapter{gap:3px}#info{display:flex;padding-bottom:5px}
+ #walk button,#tools button{min-width:0;padding:0}
+ header h1{font-size:4.3vw}
+ #goal{min-height:3.85em}
+}
+@media(max-height:630px) and (max-aspect-ratio:13/10){
+ :root{--side:min(94vw,calc(100dvh - 302px))}
+ #row{height:26px} #info{padding-bottom:4px}
+}
+</style>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="description" content="Outwit lantern patrols in 24 archive rooms. Use linked stairs, recover keys and dodge two-turn clock traps before escaping with the codex.">
+<link rel="author" href="https://og-inkbound.tituspainework.workers.dev/source/">
+<script src="/install.js" defer></script>
+</head>
+<body>
+<main>
+ <header>
+  <svg viewBox="0 0 34 38" aria-hidden="true"><path fill="currentColor" d="m2 3 31-1-1 34-31-1Z"/><path stroke="#f6e9cf" d="M6 8h22M7 14h7v8H7zm14-3v18m-5-8h12M7 26l8 4m11-17 1 5M6 30l2-3"/></svg>
+  <h1>Inkbound</h1>
+  <button id="sound" aria-label="Sound effects"><svg viewBox="0 0 24 24"><path d="M10 4 5 9H2v6h3l5 5Z"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M15 8q4 4 0 8m4-11q7 7 0 14"/></svg></button>
+  <button id="pause" aria-label="Pause and instructions"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg></button>
+ </header>
+ <section id="chapter">
+  <div id="row"><span id="number"></span><button id="shelf">Rooms<svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div>
+  <div id="info"><h2 id="name"></h2><span id="stats"></span></div>
+  <p id="goal" role="status"></p>
+ </section>
+ <section id="board">
+  <canvas id="floor" aria-label="Archive floor. Move the hooded figure with the arrow buttons."></canvas>
+ </section>
+ <section id="panel">
+  <div id="walk">
+   <button aria-label="Move left" data-dir="2"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+   <button aria-label="Move up" data-dir="3"><svg viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></button>
+   <button id="wait" data-dir="4">Wait</button>
+   <button aria-label="Move down" data-dir="1"><svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></button>
+   <button aria-label="Move right" data-dir="0"><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+  </div>
+  <div id="tools">
+   <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11c9 0 9 10 0 10H9"/></svg>Undo</button>
+   <button id="reset" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.3 6M4 4v6h6"/></svg>Restart</button>
+   <button id="hint" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M8 16c0-3-3-3-3-8a7 7 0 0 1 14 0c0 5-3 5-3 8zM9 20h6M11 23h2"/></svg>Hint</button>
+  </div>
+ </section>
+</main>
+<div id="overlay" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="title">
+ <div class="eyebrow" id="tag"></div><h2 id="title"></h2><p id="desc"></p><div id="choices"></div>
+ <button id="close">Resume</button>
+</div></div>
+<script>
+'use strict';
+// Each room defines the shelves, patrols, entrance, codex, exit and shortest route length.
+const rooms=[
+["...........##.......##..#........#.............##.......##.##.......##...........",[[2,4,6,4,1]],72,10,8,16],
+["...#..#...#.#..#...#....#...#....#.............#####............#.###.#..........",[[2,6,6,6,5]],80,36,7,23],
+["..#........#.###....#..........###....#........#.###....#..........###...........",[[3,1,3,7,5]],0,72,8,27],
+["..........##...##............##.##.............##.##............##...##..........",[[1,2,6,2,1],[2,6,7,6,8]],36,80,4,31],
+["...#.#....#.#.#.#..#.....#..#.#.#.#....#.#....#.#.#.#..#.....#..#.#.#.#....#.#...",[[2,0,2,5,4],[6,3,6,8,5]],0,40,80,33],
+["..........#.###.#..#.....#....###....#.#.#.#..#.#.#.#...........#.###.#..........",[[2,0,2,6,11],[6,2,6,8,8]],72,40,8,34],
+[".........##..#..##....#.....##...##.....#.....##...##.....#....##..#..##.........",[[3,1,3,6,0],[5,2,5,7,3]],0,44,72,40],
+["..........#..#..#....###....#..#..#...........#..#..#....###....#..#..#..........",[[0,1,0,7,11],[8,1,8,7,11],[2,4,6,4,7]],76,4,80,33],
+["...#.#....#.....#..##...##....#.#....#.#.#.#....#.#....##...##..#.....#....#.#...",[[0,1,0,7,3],[8,1,8,7,5],[4,2,4,6,3]],0,80,72,48],
+["..........#.###.#...........#..#..#..##.#.##..#..#..#...........#.###.#..........",[[1,2,7,2,4],[1,6,7,6,1],[0,1,0,7,5]],80,0,8,33],
+["..........##...##....#.#....#.....#..#.###.#..#.....#....#.#....##...##..........",[[0,1,0,7,6],[8,1,8,7,11],[2,3,6,3,4],[2,5,6,5,7]],76,19,4,54],
+["..........#..#..#............##.##......#......##.##............#..#..#..........",[[1,2,7,2,3],[1,6,7,6,2],[0,1,0,7,9],[8,1,8,7,11]],4,76,0,65],
+[".....#...#..#......#.#...#..#.#..#..#....#.##...#.##........##...#........##..##.",[[0,0,4,0,7]],57,53,29,22,76,[],[]],
+["..#...#....##....#........#....#.......#..#...#.#...##..........###.##.#.........",[[3,8,7,8,2]],19,37,23,24,7,[],[]],
+["..#....#...##.....##..#...#...#..#..#.......#.#..#..#.#.#.....##...##.#.......#.#",[[5,2,5,6,4]],35,73,5,34,64,[],[]],
+["..#..#.........#.......###....#.#.#..#..#.#..##.....#...........###.#....#...#...",[[8,0,8,4,4]],4,13,56,30,50,[],[53,75,79,19,29,70]],
+["...##..##.........#........#......#.#.##.#.#.....#...#..#..#...#.###.#..........#",[[2,3,6,3,3],[1,2,1,6,0]],48,16,21,28,-1,[64,58],[]],
+["...##.#........#.#...#.##..####........#..........###..#.#.......#............#..",[[4,2,4,6,1],[4,3,8,3,6]],53,48,14,44,-1,[5,62],[]],
+["............#.##..#...###..##.#.#.#.....#..#............#.........#.....#.##....#",[[5,4,5,8,3],[2,5,6,5,2]],55,70,6,28,-1,[60,7],[37,61,39,49,63,67]],
+[".#.....##.#......#.....................#...##...##.##.....#.#.#....#....#........",[[2,4,2,8,1],[1,2,5,2,3]],71,27,20,40,-1,[70,29],[68,11,35,28,37,73]],
+["...#.#...#.....#.#........#............#......##.#...#....#.#...##...#..........#",[[0,4,0,8,3],[0,2,4,2,6],[7,3,7,7,7]],41,2,72,29,10,[59,73],[61,44,6,19,45,78]],
+[".###....####.#.#.####.....#..#.....#..#.#...##..........#...##.........#..#......",[[1,4,1,8,4],[3,2,7,2,6],[3,3,3,7,6]],5,24,31,34,34,[25,16],[75,41,23,22,57,7]],
+[".....#...#........#...##.....#.#........##...........#................#......#..#",[[0,0,4,0,5],[0,7,4,7,7],[6,0,6,4,0]],62,63,6,52,34,[71,56],[20,12,14,47,61,35]],
+["......#...................###....#....###.#....#......#.#......#.....#..##..#....",[[5,3,5,7,4],[8,4,8,8,4],[1,0,5,0,6]],37,57,41,55,43,[77,13],[8,60,75,7,20,17]]];
+const names=['East Wing','The Bindery','Bell Tower','West Court','Inkwell','The Vault','Two Rivers','Scroll Hall','Night Watch','The Stacks','Black Seal','Last Archive',
+ 'The Council','Wax Seal','Saffron Gate','Pendulum','Hidden Hall','Twins',
+ 'Secret Stair','Clock Vault','Vellum','The Measures','Whisper Hall','The Reliquary'];
+const $=id=>document.getElementById(id);
+const canvas=$('floor'),c=canvas.getContext('2d');
+const sheet=document.createElement('canvas'),g=sheet.getContext('2d');
+const moving=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ink='#202222',paper='#f7ecd1',red='#ac352c',jade='#166757';
+const stepX=[1,0,-1,0,0],stepY=[0,1,0,-1,0],TAU=Math.PI*2;
+const X=i=>i%9,Y=i=>Math.floor(i/9);
+const spot=(x,y)=>x<0||x>=9||y<0||y>=9?-1:y*9+x;
+const neighbor=(i,d)=>spot(X(i)+stepX[d],Y(i)+stepY[d]);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+let seal,portals,traps,unlocked;
+let room,board,guards,start,book,exit,par,period,danger,mode='play',trail,now,have,position,tip,previous,changed,audio;
+let data={last:0,best:{},sound:true};
+try{
+ const saved=JSON.parse(localStorage.getItem('inkbound-v1'));
+ if(saved?.best&&rooms[saved.last])data=saved
+}catch{}
+function save(){
+ try{localStorage.setItem('inkbound-v1',JSON.stringify(data))}catch{}
+}
+function fx(freq,scale=.6,d=.09,volume=.057){
+ if(!data.sound)return;
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+  const o=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
+  o.type='triangle';o.frequency.value=freq;
+  o.frequency.exponentialRampToValueAtTime(scale*freq,t+d);
+  gain.gain.value=volume;gain.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(gain);gain.connect(audio.destination);o.start();o.stop(t+d)
+ }catch{}
+}
+function guardAt([x,y,u,v,phase],turn){
+ const len=u+v-x-y,t=(turn+phase)%(len*2),advance=Math.min(t,len*2-t);
+ const d=(u>x?0:1)+(t>=len?2:0);
+ return [spot(x+advance*Number(u>x),y+advance*Number(v>y)),d]
+}
+function light(t){
+ const lit=new Set(traps.filter((_,i)=>(t+i)%4<2));
+ // Amber covers both ends of the patrol step so no guard can cross through a player.
+ for(const guard of guards)for(const turn of [t,t+1]){
+  let [i,d]=guardAt(guard,turn);lit.add(i);
+  for(let j=0;j<3;j++){
+   i=neighbor(i,d);if(board[i]!=='.')break;
+   lit.add(i);
+   if(j)for(const a of [(d+1)%4,(d+3)%4]){
+    const side=neighbor(i,a);if(board[side]==='.')lit.add(side)
+   }
+  }
+ }
+ return lit
+}
+function suggestion(){
+ // Search the tile, codex and patrol phase together. Waiting is a valid move.
+ const q=[[position,have,now%period,-1,0,unlocked]],seen=new Set();
+ for(let i=0;i<q.length;i++){
+  const [at,carrying,t,first,dist,access]=q[i];
+  const key=(t*81+at)*4+2*Number(carrying)+Number(access);
+  if(seen.has(key))continue;
+  seen.add(key);
+  if(at===exit&&carrying)return {dir:first,dist};
+  for(const d of [4,0,1,2,3]){
+   const entry=neighbor(at,d),dst=jump(entry,d);
+   if(board[dst]!=='.'||danger[t].has(entry)||danger[t].has(dst))continue;
+   q.push([dst,carrying||access&&dst===book,(t+1)%period,first===-1?d:first,dist+1,access||dst===seal])
+  }
+ }
+ return null
+}
+function jump(tile,d){
+ return d===4||!portals.includes(tile)?tile:portals[1-portals.indexOf(tile)]
+}
+function inventory(){
+ const stamp=seal<0?0:trail.indexOf(seal);
+ unlocked=stamp>=0;have=unlocked&&trail.lastIndexOf(book)>=stamp
+}
+function openRoom(i,restore=false){
+ mode='play';room=i;[board,guards,start,book,exit,par,seal=-1,portals=[],traps=[]]=rooms[i];
+ period=guards.reduce((acc,[x,y,u,v])=>{
+  const p=(u+v-x-y)*2;return acc*p/gcd(p,acc)
+ },1);
+ danger=Array.from({length:period},(_,t)=>light(t));
+ trail=restore&&data.trail?.length?data.trail:[start];
+ position=previous=trail.at(-1);now=trail.length-1;inventory();changed=0;
+ $('name').textContent=names[i];$('number').textContent='Archive '+String(i+1).padStart(2,'0')+' / 24';
+ closePanel();engrave();updateStatus()
+}
+function updateStatus(){
+ tip=-1;document.querySelector('.help')?.classList.remove('help');
+ $('stats').textContent=now+(now===1?' turn':' turns');
+ $('undo').disabled=now===0;
+ $('goal').textContent=have?'Codex in hand. Reach the green arch.':
+  room===0?'Collect the red book, then reach the green arch. Stay off striped tiles.':
+  'Collect the codex. Wait on clear tiles to let the patrols pass.';
+ if(!unlocked)$('goal').textContent='Take the gold key before the codex.'+(portals.length?' Blue stairs are linked.':'');
+ else if(portals.length)$('goal').textContent=(have?'Reach the arch. ':'Take the codex. ')+'Blue stairs jump to each other. Both must be clear.';
+ if(danger[now%period].has(position))$('goal').textContent='Move out of the light this turn. Choose a clear tile or undo.';
+ data.trail=trail;data.last=room;save()
+}
+function move(d){
+ if(mode!=='play')return;
+ const entry=neighbor(position,d),dst=jump(entry,d);
+ if(board[dst]!=='.'){fx(118,.5);$('goal').textContent='Blocked by a wall or shelf. Choose another direction.';return}
+ if(danger[now%period].has(entry)||danger[now%period].has(dst)){
+  fx(155,.19,.57,.1);
+  popup('caught','Patrol alerted','Spotted','Striped tiles show where the lanterns sweep this turn. Wait on clear ground or move out of the light.',[
+   ['Retry this turn',closePanel],['Restart room',()=>openRoom(room)]
+  ]);return
+ }
+ previous=position;position=dst;changed=performance.now();
+ trail.push(position);now++;
+ if(dst===seal)unlocked=true;
+ if(unlocked&&!have&&dst===book){have=true;fx(530,2,.32)}
+ else fx(d===4?200:270,.51,.092,.051);
+ updateStatus();draw(changed+170);
+ if(have&&position===exit)clearRoom()
+}
+function back(){
+ if(!now||mode!=='play')return;
+ previous=trail.pop();position=trail.at(-1);now--;inventory();changed=performance.now();
+ fx(230,1.65);updateStatus()
+}
+function hint(){
+ const path=suggestion();
+ if(!path){tip=-1;$('goal').textContent='This route is blocked. Undo a turn to find a safe path.';return}
+ tip=path.dir;document.querySelector('.help')?.classList.remove('help');
+ document.querySelector('[data-dir="'+tip+'"]').classList.add('help');
+ $('goal').textContent=['Go right','Go down','Go left','Go up','Wait here'][tip]+'. The shortest safe route takes '+path.dist+(path.dist===1?' turn.':' turns.');
+ fx(550,1.3)
+}
+function closePanel(){
+ if(mode==='list'&&position===exit&&have){clearRoom();return}
+ mode='play';$('overlay').hidden=true;document.querySelector('main').inert=false
+}
+function popup(kind,tag,title,text,buttons){
+ mode=kind;document.querySelector('main').inert=true;
+ $('overlay').hidden=false;$('tag').textContent=tag;$('title').textContent=title;$('desc').textContent=text;
+ const choices=$('choices');choices.replaceChildren();choices.className=kind;
+ for(const [name,action,cls,aria] of buttons){
+  const b=document.createElement('button');b.textContent=name;
+  b.className=cls??(choices.childElementCount?'':'primary');b.onclick=action;
+  if(aria)b.setAttribute('aria-label',aria);choices.append(b)
+ }
+ $('close').hidden=kind!=='list'&&kind!=='pause';
+ (choices.querySelector('.current')||choices.firstChild).focus({preventScroll:true})
+}
+function pause(){
+ if(mode==='pause'||mode==='list'||mode==='caught'){closePanel();return}
+ if(mode!=='play')return;
+ popup('pause','Archive paused','Quiet steps',
+  'Move one tile per turn. Take the red codex to the green arch. Avoid every striped tile, including the guards. Get gold keys before books. Stairs link blue tiles. Clock traps alternate two safe and two lit turns.\n\nArrows or WASD move. Space waits. U undoes, H hints and R restarts.',
+  [['Resume',closePanel],['Choose room',choose]])
+}
+function choose(){
+ popup('list','The old archive','Rooms',Object.keys(data.best).length+' of 24 cleared. Green seals mark finished rooms.',
+  names.map((name,i)=>[String(i+1).padStart(2,'0'),()=>openRoom(i),(data.best[i]?'done ':'')+(i===room?'current':''),name+(data.best[i]?', best '+data.best[i]+' turns':'')]))
+}
+function clearRoom(){
+ data.best[room]=Math.min(now,data.best[room]||Infinity);
+ const next=names.map((_,i)=>(i+room+1)%24).find(i=>!data.best[i]);
+ const complete=next===undefined;
+ data.trail=null;data.last=next??0;save();fx(430,2.3,.45,.09);
+ popup('solved',now===par?'Perfect route':'Codex recovered',complete?'Archive complete':'Room cleared',
+  (complete?'All 24 codices recovered.\n':'')+now+' turns  ·  Best '+data.best[room]+'  ·  Shortest '+par,
+  [complete?['Explore rooms',choose]:['Next  ·  '+names[next],()=>openRoom(next)],['Play again',()=>openRoom(room)]])
+}
+const cx=i=>62+X(i)*100,cy=i=>62+Y(i)*100;
+function shape(ctx,col,...p){
+ ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(p[0],p[1]);
+ for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);
+ ctx.closePath();ctx.fill()
+}
+function stroke(ctx,col,w,...p){
+ ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p[0],p[1]);
+ for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.stroke()
+}
+function disc(ctx,x,y,r,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()
+}
+function rect(ctx,col,x,y,w,h){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
+function svg(col,...p){shape(c,col,...p)}
+function line(col,w,...p){stroke(c,col,w,...p)}
+function engrave(){
+ let seed=(room+4)*53;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ rect(g,ink,0,0,924,924);rect(g,paper,6,6,912,912);
+ rect(g,'#9c8764',11,11,902,902);
+ for(let i=0;i<81;i++){
+  g.save();g.translate(cx(i),cy(i));
+  const tint=['#f9efdc','#f8edd3','#eee2c7','#f2e6cc'][Math.floor(rand()*4)];
+  rect(g,tint,-49,-49,98,98);
+  stroke(g,'#9078535e',1,-43,43,-43,-43,43,-43);
+  for(let j=0;j<6;j++){
+   const x=rand()*75-38,y=rand()*70-35;
+   stroke(g,'#957d5d27',.8+rand()*1.8,x,y,x+rand()*10,y-rand()*5)
+  }
+  if(board[i]==='#'){
+   shape(g,'#57442c49',-49,-40,39,-40,53,-32,53,52,-39,52);
+   shape(g,'#282728',-48,-45,44,-47,48,46,-46,48);
+   shape(g,'#534439',-47,-46,42,-47,36,-38,-43,-37);
+   for(const y of [-33,5]){
+    let x=-38;
+    while(x<29){
+     const width=7+rand()*6,h=20+rand()*9;
+     const hue=['#e4cfad','#ae835d','#a9a58c','#897060','#a54d40'][Math.floor(rand()*5)];
+     shape(g,hue,x,y+28,x+1,y+28-h,x+width-2,y+27-h,x+width-1,y+28);
+     rect(g,'#382b2a',x+1,y+23,width-3,2);x+=width+1
+    }
+    stroke(g,'#a68860',3,-41,y+30,40,y+29)
+   }
+   stroke(g,'#171a1c',3,-48,43,-47,-46,45,-47,45,42,-45,46)
+  }
+  g.restore()
+ }
+ for(let i=0;i<19500;i++)rect(g,i%2?'#76603d12':'#fff6e633',rand()*924,rand()*924,rand()*2,rand()*2);
+ for(const x of [10,914])for(const y of [10,914]){
+  disc(g,x,y,8,ink);disc(g,x,y,4,paper)
+ }
+}
+function lightTile(i){
+ const x=cx(i),y=cy(i);
+ c.save();c.translate(x,y);
+ rect(c,'#ec9c28a6',-49,-49,98,98);
+ c.beginPath();c.rect(-49,-49,98,98);c.clip();
+ for(let j=-100;j<=100;j+=19)line('#a455265a',3.6,j-49,49,j+49,-49);
+ for(let d=0;d<4;d++){
+  if(!danger[now%period].has(neighbor(i,d)))line('#9f5327',2.7,47,-49,47,49);
+  c.rotate(Math.PI/2)
+ }
+ c.restore()
+}
+function portal(){
+ c.save();c.translate(cx(exit),cy(exit));
+ svg(jade,-35,37,-35,-16,-22,-37,0,-44,22,-37,35,-16,35,37);
+ svg('#f1e5c8',-27,32,-27,-15,-16,-31,0,-36,16,-31,27,-15,27,32);
+ svg(jade,-23,32,-23,-13,-13,-27,0,-31,13,-27,23,-13,23,32);
+ line(ink,5,-41,39,41,39);
+ line('#fffae2',6,-14,3,14,3,3,-8);line('#fffae2',6,14,3,3,14);
+ if(have){line(jade,4,-45,30,-45,-21,-30,-43);line(jade,4,45,30,45,-21,30,-43)}
+ c.restore()
+}
+function codex(t){
+ c.save();c.translate(cx(book),cy(book));c.rotate(-.15);
+ svg('#69322548',-26,33,38,35,35,-20,-29,-35);
+ svg(ink,-35,-34,30,-38,34,29,-33,36);
+ svg('#ffe6b9',-30,-26,27,-30,28,25,-29,31);
+ svg(red,-34,-36,28,-40,28,18,-32,25);
+ line('#63302c',4,-20,-34,-18,22);
+ line(paper,3,-11,-31,19,-33,19,11,-10,14,-11,-31);
+ svg(paper,4,-23,13,-10,5,2,-4,-9);
+ svg(red,9,22,19,21,19,44,13,37,8,44);
+ c.restore()
+}
+function shadow(){c.fillStyle='#32271e44';c.beginPath();c.ellipse(1,31,32,10,0,0,TAU);c.fill()}
+function archivist(t){
+ const a=moving?Math.min(1,Math.max(0,(t-changed)/110)):1;
+ const u=1-(1-a)**3;
+ c.save();c.translate(cx(previous)+(cx(position)-cx(previous))*u,cy(previous)+(cy(position)-cy(previous))*u);
+ shadow();c.translate(0,-4*Math.sin(u*Math.PI));
+ svg(ink,-14,-7,-30,22,-35,30,-10,27,0,35,10,30,33,34,21,10,14,-9);
+ svg('#394043',-12,-5,-29,25,-12,19,-3,4,4,25,19,31,12,6);
+ svg(ink,-32,-4,-26,-28,-12,-40,9,-46,24,-31,30,-7,11,11,-14,10);
+ svg('#444c4c',-31,-6,-24,-28,5,-44,24,-26,9,-34,-16,-18,-14,-3);
+ svg('#081519',-20,-9,-8,-22,10,-25,23,-10,12,3,-10,1);
+ disc(c,-5,-10,3.5,paper);disc(c,11,-12,3.5,paper);
+ const fl=moving?Math.sin(t/230)*3:0;
+ svg(red,-17,0,1,6,21,1,15,11,-6,13,-26,18,-42,10+fl,-25,9,-33,5,-13,7);
+ if(have){rect(c,red,2,9,18,21);rect(c,paper,5,11,3,16)}
+ c.restore()
+}
+function sentinel(guard,t){
+ const [i,d]=guardAt(guard,now),[prev]=guardAt(guard,Math.max(0,now-1));
+ const a=moving?Math.min(1,Math.max(0,(t-changed)/110)):1;
+ c.save();c.translate(cx(prev)*(1-a)+cx(i)*a,cy(prev)*(1-a)+cy(i)*a);
+ shadow();
+ svg('#493635',-22,26,-20,-3,14,-9,30,29,0,35);
+ line(ink,5,-15,2,-21,34,20,32,18,22);
+ svg('#724632',-6,3,-15,26,14,25,4,3);
+ rect(c,ink,-19,-24,38,24);rect(c,'#ffcc72',-9,-12,20,4);
+ svg(ink,-39,-17,-4,-44,40,-18,0,-11);
+ svg('#824631',-29,-21,-5,-41,9,-24);
+ line('#e4ba79',2,-35,-18,27,-19);
+ line(ink,4,22,32,27,-9,38,-9,38,-4);
+ const light=c.createRadialGradient(37,7,0,37,7,34);
+ light.addColorStop(0,'#ffed87');light.addColorStop(1,'#ffcc3300');disc(c,37,7,34,light);
+ rect(c,ink,29,-5,17,24);rect(c,'#ffdc69',31,-1,13,15);
+ c.rotate(d*Math.PI/2);
+ line(paper,10,45,-11,57,0,45,11);
+ line(ink,6,45,-11,57,0,45,11);
+ c.restore()
+}
+function draw(t){
+ c.drawImage(sheet,0,0,924,924);
+ for(const i of danger[now%period])lightTile(i);
+ for(let step=Math.max(0,now-4);step<now;step++){
+  const pos=trail[step],next=trail[step+1];
+  if(Math.abs(X(pos)-X(next))+Math.abs(Y(pos)-Y(next))>1)continue;
+  if(pos===next)continue;
+  const x=(cx(pos)+cx(next))/2,y=(cy(pos)+cy(next))/2;
+  c.save();c.translate(x,y);c.rotate(Math.atan2(cy(next)-cy(pos),cx(next)-cx(pos)));
+  c.globalAlpha=.37-.06*(now-step);
+  disc(c,-11,-5,4.5,ink);disc(c,3,4,4.5,ink);disc(c,8,5,2,ink);c.restore()
+ }
+ for(const i of portals){
+  const x=cx(i),y=cy(i);
+  disc(c,x,y,35,'#204565');disc(c,x,y,30,'#bde6eb');
+  line('#204565',7,x-19,y+15,x-5,y+15,x-5,y+1,x+8,y+1,x+8,y-13,x+20,y-13);
+  if(danger[now%period].has(i))line(red,8,x-25,y-25,x+25,y+25)
+ }
+ for(const i of traps){
+  const x=cx(i),y=cy(i);
+  disc(c,x,y,17,danger[now%period].has(i)?red:'#81755b');
+  line(paper,3,x,y-11,x,y,x+9,y)
+ }
+ if(!unlocked){
+  const x=cx(seal),y=cy(seal);
+  disc(c,x,y,35,'#613e27');disc(c,x-9,y-9,15,'#ffcf62');disc(c,x-9,y-9,7,'#613e27');
+  line('#ffcf62',8,x,y,x+19,y+19,x+25,y+13)
+ }
+ portal();if(!have)codex(t);
+ for(const guard of guards)sentinel(guard,t);
+ archivist(t);
+ if(tip>=0){
+  const i=neighbor(position,tip);
+  c.strokeStyle=jade;c.lineWidth=5;c.strokeRect(cx(i)-43,cy(i)-43,86,86)
+ }
+}
+$('sound').setAttribute('aria-pressed',data.sound);
+$('sound').onclick=()=>{data.sound=!data.sound;$('sound').setAttribute('aria-pressed',data.sound);save();fx(510)};
+$('close').onclick=closePanel;$('pause').onclick=pause;$('shelf').onclick=choose;
+$('reset').onclick=()=>openRoom(room);$('hint').onclick=hint;$('undo').onclick=back;
+for(const b of document.querySelectorAll('[data-dir]'))b.onclick=()=>move(+b.dataset.dir);
+canvas.onclick=e=>{
+ const rect=canvas.getBoundingClientRect();
+ const x=Math.floor(((e.clientX-rect.left)*924/rect.width-12)/100);
+ const y=Math.floor(((e.clientY-rect.top)*924/rect.height-12)/100);
+ const i=spot(x,y),dir=stepX.findIndex((_,d)=>neighbor(position,d)===i);
+ if(i>=0&&dir>=0)move(dir);else $('goal').textContent='Tap an adjacent tile to move or tap your hooded figure to wait.'
+};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.repeat){if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault();return}
+ const k=e.key.toLowerCase();
+ if(k==='p'||k==='escape'){pause();return}
+ if(mode!=='play')return;
+ const d=['arrowright','arrowdown','arrowleft','arrowup',' ','d','s','a','w'].indexOf(k);
+ if(d>=0){e.preventDefault();move(d%5)}
+ else if(k==='u'||k==='z')back();
+ else if(k==='r')openRoom(room);
+ else if(k==='h')hint();
+ else if(k==='m')$('sound').click()
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
+canvas.width=canvas.height=sheet.width=sheet.height=924;
+let last=-40;
+function frame(t){
+ if(mode==='play'&&t-last>28){last=t;draw(t)}
+ requestAnimationFrame(frame)
+}
+openRoom(data.last,true);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
