@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512">
+ <defs><radialGradient id="sky" cx=".54" cy=".43" r=".71"><stop stop-color="#217f55"/><stop offset="1" stop-color="#092629"/></radialGradient></defs>
+ <rect width="128" height="128" fill="url(#sky)"/>
+ <g fill="#f6f4dd" stroke-linecap="round" stroke-linejoin="round" color="#b9ff38"><circle cx="64" cy="64" r="41"/><path fill="#193341" d="M64 44 83 58 76 79H52L45 58ZM49 26Q64 20 79 26L74 32H54ZM23 58 30 50 35 68 26 79ZM101 46 105 64 100 76 93 68ZM33 90 51 87 56 104ZM73 103 79 88 97 86Z"/><path d="M64 44V29M45 58 30 61M82 58 98 60M52 79 46 92M76 79 85 92" stroke="#193341" stroke-width="4"/></g>
+</svg>
