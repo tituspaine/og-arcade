@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#321c36">
+<title>Pressroom · OG Games</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#36223d;--paper:#fff5d9;--plum:#65326e;--wood:#5b3128;--gold:#ffcd65}
+body{margin:0;background:radial-gradient(ellipse at 50% 22%,#78413f,#381e32 71%);color:var(--ink);font:650 15px/1.35 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}
+h1,h2,h3,.cell,#rack button,#seal{font-family:Georgia,serif;letter-spacing:-.045em;line-height:1.04}
+h1{font-size:clamp(29px,5vw,45px);color:var(--paper);text-shadow:0 2px #562424;font-style:italic;display:flex;align-items:center;gap:7px}
+h1 svg{color:#ffcc65;width:1em;height:1em}
+main{padding:max(10px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom));width:min(94vw,970px)}
+header,.line,nav,button,.controls,#rack,.word,.folio{display:flex;align-items:center;gap:8px}
+header,.line,.folio{justify-content:space-between}
+header{padding:2px 0 19px}
+button{justify-content:center;cursor:pointer;color:inherit;font:inherit;padding:0 15px;border-radius:12px;min-height:43px;touch-action:manipulation;background:#f2dfb9;border:1px solid #cbb68a}
+button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){filter:brightness(1.05)}button:focus-visible{outline:3px solid #a34987;outline-offset:2px}
+svg{width:20px;height:20px;flex-shrink:0}
+.round{min-height:39px;width:39px;border-radius:50%;background:#33172a80;color:#ffe6b1;border-color:#d5a78475;padding:0}
+.layout{display:grid;grid-template-columns:1fr 1.04fr;overflow:hidden;border-radius:25px;background:#fff3d5;box-shadow:0 15px 60px #22111f59,inset 0 0 0 2px #fcde9d}
+.scene{position:relative;min-height:0;overflow:hidden;background:#4f2435}
+#art{width:100%;height:100%;position:absolute;inset:0}
+#paper{background:linear-gradient(105deg,#faeac3, #fff9e6 24%,#fff7e0 76%,#f8e8c2);padding:23px 6%}
+.folio{border-bottom:1px solid #bd96656c;padding:0 0 11px;margin-bottom:13px}
+#chapter{color:#754073;font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+#theme{font-size:clamp(25px,3vw,34px);margin-top:4px}
+#seal{min-width:55px;display:grid;place-items:center;height:55px;background:#813a4d;color:#ffe197;font-size:21px;border:3px double #d8935c;border-radius:50%;transform:rotate(10deg);box-shadow:1px 3px #692534}
+#proofs{display:flex;flex-direction:column;gap:14px}
+.proof{text-align:center}
+.word{gap:5px;justify-content:center;margin-bottom:5px}
+.proof p{font-size:13px;color:#725241;line-height:1.3;font-weight:570}
+.cell{border:0;display:grid;place-items:center;width:min(13%,46px);height:47px;min-height:0;padding:0;border-radius:8px;font-size:27px;font-weight:700;background:#ecdbb4;position:relative}
+button.cell{background:#fffdf2;box-shadow:inset 0 0 0 1.5px #d7be92,0 2px #ce9f64;padding-top:4px}
+button.cell.selected{color:#fff7d8;background:var(--plum);box-shadow:inset 0 0 0 1.5px #9f60a5,0 2px #3d2347}
+button.cell.invalid{box-shadow:inset 0 0 0 2px #c64029,0 2px #ac331d}
+button.cell small{position:absolute;top:2px;left:4px;font:800 10px/1 system-ui;color:#865e3c}
+button.cell.selected small{color:#ffda84}.cell.selected:empty{background:#a97f3f}
+button.cell i{font-style:normal;opacity:.57;font-size:21px}
+#tray{margin:20px 0 15px;padding:11px 10px 14px;background:linear-gradient(#502a29,#8a4932);border-radius:12px;box-shadow:inset 0 3px 7px #21111c77,0 2px #e4be88}
+#rack{justify-content:center;gap:6px}
+#rack button{max-width:49px;padding:0;flex:1;height:48px;font-weight:bold;font-size:26px;color:#562818;min-width:0;min-height:0;border:1px solid #ffdf73;border-radius:7px;box-shadow:inset 0 2px #fff2a8,0 4px #a85724,0 6px #4a241f;background:repeating-linear-gradient(165deg,#ffd97533 0 5px,#984a190b 6px 7px),linear-gradient(#ffde7d,#eaa747)}
+#rack button[data-used=true]{background:#996044;color:#ffd986aa;border-color:#b77548;box-shadow:inset 0 2px 4px #4c1f1c;transform:translateY(3px)}
+#note{text-align:center;font-size:13px;color:#765036;min-height:2.7em;line-height:1.3}
+.controls{margin-top:7px}.controls button{padding:0 12px}
+.primary{color:#fff6e1;background:var(--plum);border-color:#56305a;flex:1;box-shadow:0 3px #3f2447;font-weight:750}
+.primary svg{color:var(--gold)}
+dialog{width:min(396px,94%);color:var(--ink);background:var(--paper);border:1px solid #ffeeb7;box-shadow:0 15px 96px #22122094;border-radius:22px;max-height:91dvh;padding:23px}
+dialog::backdrop{background:#2d1632c7;backdrop-filter:blur(4px)}dialog p{font-weight:480;line-height:1.46;margin:12px 0;color:#65423b}
+dialog button{margin-top:10px;width:100%}dialog h2{font-size:29px}
+dialog #medals{font-size:39px;color:#b96a0c;text-align:center;letter-spacing:.12em}
+#volume{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#volume button{font-size:12px;flex-direction:column;text-align:center;line-height:1.1;margin:0;padding:6px;gap:3px}
+#volume small{color:#854e26}.pages{display:flex;gap:6px;margin:15px 0}.pages button{padding:0 9px}
+@media(max-width:760px) and (orientation:portrait),(max-width:575px){
+ main{width:min(96vw,505px)}header{padding:0 1% 11px}.layout{display:flex;flex-direction:column;border-radius:20px}.scene{height:clamp(153px,25svh,258px)}
+ #paper{padding:14px 4.5% 16px}.word{gap:5px;margin-bottom:4px}.cell{height:clamp(37px,5.7svh,46px);font-size:24px}
+ #proofs{gap:12px}#tray{margin:15px 0 11px}.folio{margin-bottom:12px;padding-bottom:10px}#seal{height:46px;min-width:46px;font-size:19px}
+ #rack button{height:42px;font-size:23px}.proof p,#note{font-size:12px}.controls{margin-top:5px}
+}
+@media(max-height:760px) and (max-width:760px) and (orientation:portrait){
+ main{padding:4px 0 6px}.scene{height:clamp(115px,23svh,167px)}header{padding-bottom:6px}
+ .round{min-height:34px;width:34px}h1{font-size:25px}
+ #paper{padding:8px 4% 11px}.cell{height:clamp(31px,5.5svh,39px);font-size:22px}
+ #proofs{gap:8px}#tray{margin:10px 0 8px;padding:7px 8px 10px}
+ #rack button{height:35px;font-size:22px}.folio{margin:0 0 7px;padding:0 0 6px}#chapter{font-size:9px}
+ #seal{height:38px;min-width:38px;font-size:17px}#theme{font-size:22px}
+ #note,.proof p{font-size:11px}.controls button{min-height:38px;font-size:13px}.word{margin-bottom:3px}
+}
+@media(orientation:landscape) and (max-height:650px) and (min-width:576px){
+ main{padding:2px 0 4px;width:96vw}header{padding:0 2px 6px}
+ h1{font-size:26px}.round{min-height:32px;width:32px}
+ #paper{padding:10px 5% 12px}
+ .cell{height:clamp(27px,7.6svh,40px);font-size:20px;border-radius:5px}button.cell small{font-size:8px;left:3px;top:2px}
+ #proofs{gap:5px}.word{margin-bottom:2px}.proof p{font-size:10px}.folio{padding-bottom:5px;margin-bottom:7px}#chapter{font-size:9px}#theme{font-size:21px}
+ #seal{height:37px;min-width:37px;font-size:15px}#tray{margin:9px 0 8px;padding:6px 7px 10px}
+ #rack button{height:30px;font-size:19px}#note{font-size:10px;min-height:1.4em}
+ .controls button{min-height:34px;font-size:12px}.controls{margin-top:5px}
+}
+#paper.compound .cell{width:41%;font-size:clamp(14px,3vw,22px)}
+#paper.compound #rack button{max-width:none;font-size:clamp(11px,2.85vw,16px)}
+#paper.compound .word{gap:8px}
+#paper.swap #rack button[data-used=true]{color:#4e2a20;background:linear-gradient(#ffda78,#e49842);box-shadow:0 3px #8d441f;transform:none}
+@media(max-width:380px){#paper.compound #rack{gap:3px}#paper.compound #rack button{font-size:11px}}
+</style>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="description" content="Set type for 90 editions and a daily page. Solve linked clues, repair misprints in limited swaps and piece compound words together.">
+<link rel="author" href="https://og-pressroom.tituspainework.workers.dev/source/">
+<script src="/install.js" defer></script>
+</head>
+<body>
+<main>
+<header>
+<h1><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><path d="M3 12q11-4 19 3 9-7 19-3v26q-10-4-19 2-9-6-19-2zM22 15v24M8 19l9 2m-9 5 9 2m10-6 9-2m-9 9 9-2M23 3v4M12 5l2 3m16 0 2-3"/></svg>Pressroom</h1>
+<nav>
+<button class="round" id="sound" aria-label="Sound effects"></button>
+<button class="round" id="help" aria-label="How to play"></button>
+<button class="round" id="menu" aria-label="Edition book and daily challenge"></button>
+</nav>
+</header>
+<div class="layout">
+<section class="scene"><canvas id="art" width="1060" height="820" aria-label="A purple printing press in a candlelit bindery"></canvas></section>
+<section id="paper">
+<div class="folio"><div><div id="chapter"></div><h2 id="theme"></h2></div><div id="seal"></div></div>
+<div id="proofs"></div>
+<div id="tray"><div id="rack"></div></div>
+<p id="note" role="status"></p>
+<div class="controls">
+<button id="undo" aria-label="Undo"></button><button id="hint">Hint</button><button id="print" class="primary">Print page</button>
+</div>
+</section>
+</div>
+</main>
+<dialog id="pop" aria-labelledby="title"><h2 id="title"></h2><div id="body"></div></dialog>
+<script>
+'use strict';
+// Each spread contains three linked words and clues. Only movable type
+// is numbered, so setting one sort can change more than one word on the proof.
+const manuscript=[
+ ['At the mill','BREAD A loaf from the oven','WHEAT Grain ground to make flour','YEAST Makes dough rise'],
+ ['Rainy day','CLOUD A drifting puff overhead','STORM Thunder and lightning','FLOOD Water over the riverbank'],
+ ['Sweet shop','CANDY A sugary treat','TAFFY A chewy stretched sweet','FUDGE Soft squares of chocolate'],
+ ['The orchard','APPLE Red or green pie filling','PEACH Fuzzy fruit with a pit','PEAR Bell-shaped fruit'],
+ ['By the lake','DUCK A bird that quacks','REEDS Tall stalks in the shallows','STONE Skip one across the water'],
+ ['Birdsong','ROBIN Bird with a red breast','FINCH Little seed eater','HERON Long-legged wading bird'],
+ ['A warm cup','COCOA Hot chocolate','HONEY Bees make it','CREAM Thick dairy topping'],
+ ['City rides','TRAIN Many cars on rails','TAXI Cab for hire','BIKE Two wheels and pedals'],
+ ['Garden bed','ROSE Flower with thorns','TULIP Cup-shaped spring bloom','IRIS Flower named for a rainbow'],
+ ['Kitchen kit','SPOON Stir soup with it','KNIFE Cut with its blade','FORK A utensil with prongs'],
+ ['Coastal walk','SHELL A beach souvenir','SAND Tiny grains on the shore','WAVES They break on the beach'],
+ ['Deep blue','WHALE Giant marine mammal','SHARK Fish with many teeth','CORAL Builds a colorful reef'],
+ ['On the pier','TACKLE Fishing gear','BAIT What goes on a hook','LINE Runs from rod to hook'],
+ ['Shipyard','ANCHOR Keeps a vessel in place','RUDDER Steers a vessel','DECK Floor on a ship'],
+ ['Pirate map','CHEST Holds hidden treasure','COINS Round pieces of gold','ISLAND Land surrounded by water'],
+ ['Tidal pools','CRAB Sideways scuttler','CLAM Bivalve in the sand','SNAIL Slow mover with a spiral shell'],
+ ['Under sail','MAST Upright pole on a boat','SAIL Fabric that catches wind','RIGGING Ropes that hold the mast'],
+ ['River path','RAPIDS Fast and rough water','DELTA Fan of land at a river mouth','STREAM A small flowing river'],
+ ['Frost & fog','SLEET Icy rain','FROST Ice on a cold window','MIST Fine droplets in the air'],
+ ['Overhead','HAWK Bird of prey','EAGLE Bird on the US seal','RAVEN Large black bird'],
+ ['Castle gates','TOWER High building with a lookout','MOAT Water around a castle','WALL Barrier of stone or brick'],
+ ['Royal court','PRINCE A king’s son','QUEEN A crowned ruler','THRONE Seat of a monarch'],
+ ['Magic lesson','CHARM A magical trinket','MAGIC A wizard’s craft','WAND A wizard waves it'],
+ ['Dragon den','FLAME A tongue of fire','SCALE One plate of reptile skin','CLAW Sharp curved nail'],
+ ['Forest folk','GNOME Small garden figure','FAIRY Tiny winged magical being','TROLL Creature under a bridge'],
+ ['Strange brews','POTION Liquid with magical powers','ROOT Part of a plant below ground','HERB A fragrant useful plant'],
+ ['Night watch','LANTERN Carry light by its handle','TORCH A burning stick','GUARD Keeps watch at a gate'],
+ ['Hidden door','HINGE Pivot that lets a door swing','LATCH Fastens a gate','CHAIN Linked metal rings'],
+ ['Quest kit','SWORD A knight’s blade','SHIELD Blocks a blow','HELMET Protects the head'],
+ ['Old library','SCROLL A rolled manuscript','TOME A big heavy book','QUILL A feather pen'],
+ ['At the press','PAPER A sheet to write on','PRINT Make a copy with ink','TYPE Individual metal letters'],
+ ['The bindery','SPINE The back of a book','COVER Outer face of a book','PAGES Numbered leaves inside'],
+ ['Art studio','BRUSH Holds bristles','PAINT Color spread on canvas','EASEL Frame that holds canvas'],
+ ['In stitches','NEEDLE Tool with a tiny eye','THREAD Fiber through that eye','THIMBLE Finger guard for sewing'],
+ ['Potter’s wheel','CLAY Soft earth for pottery','GLAZE Shiny coating on pottery','VASE Vessel for a bouquet'],
+ ['Wood shop','PLANE Smooth a wooden board','CHISEL Carve wood with its blade','MALLET A wooden hammer'],
+ ['Clockworks','SPRING A coiled source of energy','GEAR A toothed wheel','HANDS They point to the hour'],
+ ['The smithy','ANVIL Heavy iron work surface','HAMMER Drives a nail','FORGE Heat metal here'],
+ ['Little bakery','MIXER Spins beaters in a bowl','FLOUR Powder ground from grain','DOUGH Knead before baking'],
+ ['Post office','STAMP Shows postage was paid','LETTER A written message','PARCEL Package in the mail'],
+ ['On stage','ACTOR Plays a role','SCENE One part of a play','SCRIPT Written lines of a play'],
+ ['Orchestra','VIOLIN Four strings under the chin','CELLO String instrument between knees','FLUTE Wind instrument held sideways'],
+ ['Find a rhythm','DRUM Strike it with sticks','CYMBAL Metal disc that crashes','BELL Rings with a clapper'],
+ ['Night music','CHORD Notes sounded together','MELODY A tune you can hum','TEMPO Speed of the music'],
+ ['Dance floor','WALTZ Dance in three beats','TANGO A dramatic partner dance','BALLET Dance on pointe'],
+ ['Camera roll','LENS Focuses the image','FLASH Brief burst of light','SHUTTER Opens to expose a photo'],
+ ['Movie house','SCREEN The film appears here','SEATS Rows for the audience','TICKET Pass for admission'],
+ ['The circus','CLOWN Comic in face paint','JUGGLE Keep balls in the air','TENT Striped canvas shelter'],
+ ['Toy chest','MARBLE A glass sphere','PUZZLE Pieces to fit together','BLOCK A cube for stacking'],
+ ['At the fair','WHEEL Giant ride with hanging seats','BOOTH Small stall for a game','PRIZE What a winner takes home'],
+ ['Moon station','ORBIT A path around a planet','ROCKET Vehicle launched into space','CRATER A bowl on the moon'],
+ ['Starlight','COMET Has a tail near the sun','PLANET A world circling a star','METEOR A streak in the night sky'],
+ ['Red planet','DUST Fine windblown powder','ROVER Vehicle exploring another world','RIDGE A long narrow crest'],
+ ['Sky colors','AZURE Bright blue','VIOLET Deep purple','AMBER Golden yellow'],
+ ['Winter trek','COAT Warm outer layer','BOOTS Footwear for snow','GLOVES Keep fingers warm'],
+ ['Mountain path','SUMMIT Highest point','TRAIL A marked hiking path','CLIFF A steep rock face'],
+ ['Stone vault','RUBY A deep red gem','EMERALD A vivid green gem','OPAL Gem with shifting colors'],
+ ['Rock garden','GRANITE Speckled building stone','SLATE Dark stone for old chalkboards','QUARTZ Mineral in many watches'],
+ ['The expedition','COMPASS Points north','POCKET A pouch sewn into clothing','CANVAS Strong cloth used for tents'],
+ ['Last light','SUNSET Evening color in the west','TWILIGHT Light between day and night','STAR A distant sun']
+,
+ ['Clock tower','CHIME What bells do on the hour','DIAL Face with markings','TICK Sound of a clock'],
+ ['Cotton field','FIBER A thin strand of cotton','PLANT Grows from a seed','CLOTH Woven material'],
+ ['Volcano','LAVA Molten rock flowing on land','SMOKE Gray plume in the sky','CRATER Bowl at the summit'],
+ ['Rail yard','ENGINE Pulls carriages','TRACK Parallel rails','TUNNEL Passage under a hill'],
+ ['Little pond','LOTUS Large water flower','TURTLE Reptile with a shell','OTTER Playful swimmer with whiskers'],
+ ['Snow day','SLED Ride it downhill','MITTEN Covers four fingers together','SCARF Wraps your neck'],
+ ['The moon','PHASE One shape in a lunar cycle','TIDE Daily rise and fall of the sea','LUNAR Relating to the moon'],
+ ['Harbor lights','BEACON A guiding light','FERRY Carries travelers across water','BUOY Floating marine marker'],
+ ['Autumn walk','ACORN Fruit of an oak','MAPLE Tree with sweet sap','LEAF Turns red or gold in fall'],
+ ['Camp kitchen','KETTLE Whistles when boiling','STOVE Cooking appliance','SKILLET Frying pan'],
+ ['Lighthouse lane','SUN+LIGHT Rays from our star','LIGHT+HOUSE Guides ships near a coast','HOUSE+BOAT A floating home'],
+ ['Storm forecast','RAIN+BOW Colors after a shower','BOW+TIE Formal neckwear','TIE+BREAK Decides a level score'],
+ ['Legal pad','BOOK+CASE Shelves for novels','NOTE+BOOK Write class notes in it','CASE+LOAD Files handled by a lawyer'],
+ ['Fish keeper','STAR+LIGHT A faint celestial glow','STAR+FISH Sea creature with five arms','FISH+TANK Home for pet guppies'],
+ ['Winter formal','SNOW+BALL Round winter projectile','BALL+ROOM Large dance hall','ROOM+MATE Shares your accommodation'],
+ ['Afternoon tea','TEA+CUP A small vessel with a handle','CUP+CAKE Little cake with frosting','PAN+CAKE Flat breakfast treat'],
+ ['The gorge','WATER+FALL River pouring off a cliff','FALL+OUT Consequences of an event','OUT+SIDE In the open air'],
+ ['Tunes at dawn','BIRD+HOUSE Wooden nest shelter','BIRD+SONG Morning chirps','SONG+BOOK Collection of lyrics and tunes'],
+ ['Shore stable','SEA+SHELL Beach souvenir','SEA+HORSE Fish with a curled tail','HORSE+SHOE U-shaped good luck charm'],
+ ['Garden lane','SUN+FLOWER Tall yellow bloom','FLOWER+POT Container for a plant','POT+HOLE A dip in the road'],
+ ['On the field','FOOT+BALL A sport played with a ball','BALL+PARK Where baseball is played','PARK+WAY A landscaped road'],
+ ['Special delivery','AIR+PORT A place to board a plane','AIR+MAIL Letters flown overseas','MAIL+BOX Where letters arrive'],
+ ['Early rise','DAY+LIGHT Sunshine during waking hours','DAY+BREAK First appearance of dawn','BREAK+FAST First meal of the day'],
+ ['Glow in the dark','TOOTH+BRUSH A tool for cleaning teeth','BRUSH+FIRE Blaze through low vegetation','FIRE+FLY An insect that lights up'],
+ ['The sandbox','SAND+BOX Children dig here','SAND+PAPER Smooth wood with it','PAPER+CLIP Holds a stack of pages'],
+ ['Night light','MOON+LIGHT Silver glow at night','MOON+BEAM A ray from the night sky','LIGHT+BULB Replace this in a lamp'],
+ ['Train schedule','TIME+TABLE List of departures','TABLE+TOP Surface for a board game','TOP+HAT Tall formal headwear'],
+ ['At home','GREEN+HOUSE Glass growing room','HOUSE+HOLD People living under one roof','HOLD+UP A delay'],
+ ['Lights out','BED+TIME Time to sleep','TIME+OUT Brief pause in a game','OUT+DOOR Designed for use in the open air'],
+ ['Sweet finish','HONEY+MOON A trip after a wedding','HONEY+COMB Bees build it from wax','MOON+STONE A pale gem with a soft shimmer']
+];
+const $=id=>document.getElementById(id),dialog=$('pop'),art=$('art');
+const draw=art.getContext('2d'),background=document.createElement('canvas');
+let c=draw,W,H,dpr;
+function rect(x,y,w,h,r,color){
+ c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
+}
+function oval(x,y,w,h,col){
+ c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill();
+}
+function stroke(col,pts,width){
+ c.strokeStyle=col;c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+ c.lineCap=c.lineJoin='round';c.lineWidth=width;c.stroke();
+}
+function poly(col,pts){
+ c.fillStyle=col;c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.fill();
+}
+function color(y,h,...colors){
+ const g=c.createLinearGradient(0,y,0,y+h);
+ colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+}
+function glow(x,y,r,col){
+ const g=c.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,col);g.addColorStop(1,'#ffaf3700');oval(x,y,r,r,g);
+}
+function star(x,y,a,col){
+ poly(col,[x,y-a,x+a*.22,y-a*.24,x+a*.74,y,x+a*.22,y+a*.24,x,y+a,x-a*.22,y+a*.24,x-a*.74,y,x-a*.22,y-a*.24]);
+}
+const brass='#ffcb65',wood='#492134',white='#fff6ce';
+function bolt(x,y,r){
+ oval(x,y+1,r+1,r+1,wood);oval(x,y,r,r,brass);oval(x-r*.24,y-r*.29,r*.42,r*.42,white);
+}
+function volume(x,y,w,col){
+ rect(x,y,w,18,4,wood);rect(x+3,y+3,w-6,11,2,'#f1bb74');rect(x,y,w,3,1,col);rect(x,y+14,w,3,1,col);
+ rect(x,y,18,17,4,col);rect(x+9,y,3,17,1,brass);rect(x+29,y+8,w-36,1,0,'#b68049');
+}
+function scene(){
+ W=art.clientWidth;H=art.clientHeight;dpr=Math.min(2.5,devicePixelRatio||1);
+ art.width=background.width=W*dpr;art.height=background.height=H*dpr;
+ const z=Math.min(W/435,H/285);
+ c=background.getContext('2d');c.setTransform(z*dpr,0,0,z*dpr,W*dpr/2,H*dpr*.53);
+ const w=W/z,h=H/z;
+ rect(-w,-h,2*w,2*h,0,color(-h*.5,h,'#270f27','#884837','#411c29'));
+ let seed=456;
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ const colors=['#963f36','#b4503c','#61325e','#28555d','#78603b','#473252','#753347'];
+ // Leather volumes, wood grain and brass shelf trim.
+ for(let y=55;y>-h*.6;y-=103){
+  for(let x=-w*.52;x<w*.55;){
+   let wide=13+random()*17,high=54+random()*37;
+   rect(x,y-high,wide-2,high,3,colors[Math.floor(random()*colors.length)]);
+   rect(x+3,y-high+2,3,high-4,2,'#ffda7b33');
+   for(let a of [7,13,high-9])rect(x+1,y-high+a,wide-4,1.6,0,'#edb861bd');
+   if(random()>.5)rect(x+3,y-high+21,wide-8,23,1,'#eeb7657a');
+   x+=wide;
+  }
+  rect(-w,y,2*w,13,1,wood);rect(-w,y,2*w,3,1,'#a8643f');
+ }
+ for(let x of [-146,125]){rect(x,-h,16,h+90,0,'#643332');rect(x+1,-h,3,h+90,0,'#8e4732')}
+ rect(-w,-h,2*w,h+89,0,'#27142c50');
+ glow(-73,-106,240,'#ffac3eaa');glow(137,-91,221,'#fe90344d');
+ rect(-w,83,2*w,h,0,color(83,85,'#cd7a40','#8f422e','#592938'));
+ for(let i=0;i<200;i++){
+  let x=-w/2+random()*w,y=90+random()*h*.5;
+  rect(x,y,random()*82,1,0,'#56152c49');
+ }
+ // Stack of typeset books and a brass candle.
+ volume(-220,86,112,'#714677');volume(-208,70,91,'#38675d');volume(-224,53,101,'#9d4939');
+ oval(-178,50,31,6,'#d8953f');rect(-192,-1,28,49,4,color(-1,49,'#fff6c0','#ec9a49'));
+ rect(-174,-1,5,23,2,'#fff0a4');stroke(wood,[-178,-5,-178,2],2);
+ glow(-178,-22,115,'#ffbe29e3');oval(-178,-19,9,16,'#ffb13b');
+ poly('#ffd555',[-186,-19,-175,-48,-169,-19]);oval(-178,-16,6,12,'#fffbc5');
+ // Quill in a glass inkpot.
+ stroke('#724640',[154,64,195,-54],4);
+ poly('#f6dca5',[156,44,158,-8,179,-36,209,-58,198,-6,184,0,189,4,169,33]);
+ stroke('#ac7148',[156,55,199,-39],2);
+ rect(132,62,54,39,11,wood);rect(136,66,46,29,8,'#584176');rect(141,52,35,14,3,wood);
+ rect(139,53,39,4,2,brass);star(159,81,12,'#ffdb7c');rect(139,69,4,13,2,'#cb98be');
+ // Cast iron screw press with gold rails and purple enamel.
+ oval(0,110,140,14,'#4719228c');
+ const violet=color(-110,220,'#ce79eb','#733c8e','#48275a');
+ rect(-116,78,232,34,9,wood);rect(-114,77,228,28,7,color(77,28,'#a259aa','#5e2e66'));
+ rect(-110,96,220,3,1,brass);
+ for(let x of [-91,91]){
+  rect(x-15,-71,30,156,6,'#351e3d');rect(x-12,-67,24,146,4,violet);
+  rect(x-8,-60,4,128,2,'#ffa8dd86');rect(x+6,-60,3,128,2,wood);
+  for(let y of [-57,48]){
+   rect(x-17,y,34,10,2,'#482039');rect(x-15,y,30,6,2,brass);
+  }
+  bolt(x,91,6);
+ }
+ rect(-15,-125,30,135,3,'#3c2534');
+ for(let y=-120;y<=8;y+=9)stroke('#dd9d49',[-13,y+3,13,y-1],5);
+ stroke(wood,[-65,-106,65,-127],8);stroke('#ffcb65',[-64,-107,65,-128],3);
+ for(let x of [-63,65])bolt(x,x<0?-106:-127,9);
+ rect(-110,-86,220,40,9,wood);rect(-108,-84,216,34,8,color(-84,34,'#c278d4','#743d8c'));
+ rect(-99,-79,198,2,1,'#f6c1e6');rect(-100,-55,200,2,1,'#ffcc72');
+ for(let x of [-90,90])bolt(x,-67,5);
+ oval(0,-67,33,33,'#3d2248');oval(0,-67,29,29,brass);oval(0,-67,26,26,'#632e75');
+ star(0,-67,21,brass);star(0,-67,10,white);
+ rect(-75,64,150,15,4,'#331d3e');rect(-76,58,152,10,3,'#532651');rect(-73,58,146,4,1,brass);
+ poly('#f8d394',[-60,54,57,54,68,75,-66,75]);rect(-65,72,133,3,1,'#b16435');
+ poly('#ffefc1',[-54,52,52,52,60,69,-62,69]);
+ for(let i=0;i<3;i++)rect(-41,55+5*i,84-i*5,1,0,'#8b624e');
+ for(let i=0;i<3;i++){
+  c.save();c.translate(117+i*32,122+i%2*9);c.rotate((i-1)*.18);rect(-15,-14,30,31,4,'#75341c');
+  rect(-15,-18,30,30,4,color(-18,30,'#ffe798','#e89937'));c.fillStyle=wood;c.font='bold 21px Georgia';c.textAlign='center';c.fillText('INK'[i],0,4);c.restore();
+ }
+ if(h>410){
+  rect(-w,173,w*2,12,0,'#431b26');rect(-w,173,2*w,3,0,'#db8741');
+  for(let x of [-165,-85,-5,75,155]){
+   rect(x-34,195,72,59,5,'#431e2b');rect(x-31,198,66,52,3,'#713338');rect(x-17,208,37,16,3,'#dc9050');
+   rect(x-13,211,29,10,1,'#c46f39');bolt(x+1,236,4);
+  }
+ }
+}
+let printing=0,last=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function paint(now){
+ requestAnimationFrame(paint);
+ if(dialog.open||!printing&&now-last<40)return;
+ last=now;c=draw;c.setTransform(1,0,0,1,0,0);c.drawImage(background,0,0);
+ const z=Math.min(W/435,H/285);
+ c.setTransform(z*dpr,0,0,z*dpr,W*dpr/2,H*dpr*.53);
+ const t=still?0:now*.001;
+ const drop=printing&&!still?Math.sin(Math.PI*Math.min(1,(now-printing)/530)):0;
+ glow(0,39,100+drop*64,'#ffbd456e');
+ for(let i=0;i<32;i++){
+  let x=Math.sin(i*17)*122+Math.cos(t+i*3)*8,y=46-((t*19+i*11)%166);
+  star(x,y,3+Math.sin(i+t*3)*2,'#ffe7a1d6');
+ }
+ const y=drop*37;
+ rect(-15,-20,30,24+y,2,'#5c344d');
+ for(let screw=-13;screw<y-7;screw+=9)stroke('#ce9355',[-12,screw+3,12,screw-1],4);
+ rect(-73,y-7,146,23,5,'#2c1a35');
+ rect(-70,y-8,140,19,3,color(y-8,19,'#ac69c5','#592c77'));
+ rect(-70,y+10,140,4,2,brass);
+ for(let x of [-57,57])bolt(x,y+1,4);
+}
+
+const icon=path=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+path+'"/></svg>';
+$('menu').innerHTML=icon('M3 4q5-2 9 2 4-4 9-2v15q-5-2-9 2-4-4-9-2zM12 6v15');
+$('help').innerHTML=icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.1');
+$('undo').innerHTML=icon('M4 10h11a6 6 0 0 1 0 12h-2 M10 4l-6 6 6 6');
+$('print').innerHTML=icon('M6 8V3h12v5M6 17H3V8h18v9h-3m-12-4h12v8H6zM17 11h1')+'Print page';
+const key='og.pressroom.2';
+const now=new Date(),today=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let medals=manuscript.map((_,i)=>[1,2,3].includes(saved.medals?.[i])?saved.medals[i]:0);
+let sound=saved.sound!==false,audio,historyByPage={},completedDay=saved.completedDay||0,streak=Number.isInteger(saved.streak)?saved.streak:0;
+let compound=false,swap=false;
+let index,daily,words,letters,rack,page,chosen,wrong=[],bookPart=0;
+const id=()=>daily?'daily'+today:'page'+index;
+function save(){
+ historyByPage[id()]=page;
+ try{localStorage.setItem(key,JSON.stringify({index,daily,medals,historyByPage,sound,completedDay,streak}))}catch{}
+}
+function clickSound(a,b,delay=0){
+ if(!sound)return;
+ try{
+  audio ||= new AudioContext();
+  if(audio.state==='suspended')audio.resume();
+  let osc=audio.createOscillator(),vol=audio.createGain(),time=audio.currentTime+delay;
+  osc.type='triangle';osc.frequency.setValueAtTime(a,time);osc.frequency.exponentialRampToValueAtTime(b,time+.084);
+  vol.gain.setValueAtTime(.072,time);vol.gain.exponentialRampToValueAtTime(.0001,time+.12);
+  osc.connect(vol).connect(audio.destination);osc.start(time);osc.stop(time+.13);
+ }catch{}
+}
+function soundIcon(){
+ $('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z '+(sound?'M16 9q3 3 0 6m3-10q7 7 0 14':'M16 9l6 6m0-6-6 6'));
+ $('sound').setAttribute('aria-pressed',sound);
+}
+function begin(n,isDaily=false,reset=false){
+ index=n;daily=isDaily;bookPart=Math.floor((isDaily?Math.max(0,medals.findIndex(x=>!x)):n)/10);
+ compound=n>=70;swap=(n>=60&&n<70)||n>=80;
+ $('paper').classList.toggle('compound',compound);$('paper').classList.toggle('swap',swap);
+ const [theme,...clues]=manuscript[n];
+ words=clues.map(text=>({answer:text.split(' ')[0],clue:text.slice(text.indexOf(' ')+1)}));
+ const pool=[...new Set(words.flatMap(w=>w.answer.split(compound?'+':'')))];
+ let seed=(isDaily?today:91+n)*23;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ function mix(xs){
+  for(let i=xs.length-1;i>0;i--){
+   const j=Math.floor(rand()*(i+1));[xs[i],xs[j]]=[xs[j],xs[i]];
+  }
+  return xs;
+ }
+ // Include the shared letters that link the three clues, then add singletons.
+ const count=k=>words.filter(w=>w.answer.includes(k)).length;
+ const poolSize=Math.min(pool.length,isDaily?7:4+Math.floor(n/15));
+ const sorted=mix(pool.slice()).sort((a,b)=>count(b)-count(a));
+ const selected=[];
+ for(const w of words){
+  if(!selected.some(k=>w.answer.includes(k)))selected.push(sorted.find(k=>w.answer.includes(k)));
+ }
+ for(const k of sorted){
+  if(selected.length>=poolSize)break;
+  if(!selected.includes(k))selected.push(k);
+ }
+ letters=pool.filter(k=>selected.includes(k));rack=mix(letters.slice());
+ if(rack.join()===letters.join())rack.reverse();
+ if(compound)letters=pool;
+ page=historyByPage[id()];
+ if(reset||!page||!Array.isArray(page.slots)||page.slots.length!==letters.length||page.slots.some(k=>k&&!letters.includes(k))||!Array.isArray(page.undo)){
+  page={slots:swap?letters.slice(1).concat(letters[0]):letters.map(()=>''),undo:[],errors:0,hints:0,done:false};
+ }
+ chosen=Math.max(0,page.slots.indexOf(''));wrong=[];
+ $('chapter').textContent=isDaily?'Daily edition · '+now.toLocaleDateString('en',{month:'short',day:'numeric'}):'Edition '+String(index+1).padStart(2,'0')+' / 90'+(swap?' · Repair':compound?' · Word pairs':'');
+ $('theme').textContent=theme;
+ render();save();
+ if(page.done)finished();
+}
+function render(message){
+ $('proofs').replaceChildren();
+ words.forEach(({answer,clue})=>{
+  const section=document.createElement('div');section.className='proof';
+  const word=document.createElement('div');word.className='word';
+  for(const k of answer.split(compound?'+':'')){
+   const a=letters.indexOf(k);
+   const cell=document.createElement(a<0?'span':'button');
+   cell.className='cell';
+   if(a<0)cell.textContent=k;
+   else{
+    if(a===chosen)cell.classList.add('selected');
+    if(page.undo.length&&a===page.undo[page.undo.length-1][0])cell.dataset.fresh='';
+    if(wrong.includes(a))cell.classList.add('invalid');
+    cell.setAttribute('aria-label','Slot '+(a+1)+' · '+(page.slots[a]||'blank')+' · '+clue);
+    cell.setAttribute('aria-pressed',a===chosen);
+    cell.innerHTML='<small>'+(a+1)+'</small>'+(page.slots[a]||'<i>·</i>');
+    cell.onclick=()=>{if(!printing){chosen=a;render('Choose a tile for every '+(a+1)+'.')}};
+   }
+   word.append(cell);
+  }
+  const p=document.createElement('p');p.textContent=clue;
+  section.append(word,p);$('proofs').append(section);
+ });
+ $('rack').replaceChildren();
+ for(let k of rack){
+  const b=document.createElement('button');b.textContent=k;
+  const old=page.slots.indexOf(k);
+  b.dataset.used=old>=0;
+  b.setAttribute('aria-label',k+(old>=0?' in slot '+(old+1):''));
+  b.onclick=()=>assign(k);$('rack').append(b);
+ }
+ const left=page.slots.filter(v=>!v).length;
+ $('seal').textContent=swap?page.undo.length+'/'+(letters.length-1):left?letters.length-left+'/'+letters.length:'✓';
+ $('undo').disabled=!page.undo.length||!!printing;
+ $('hint').disabled=!!printing;
+ $('print').disabled=!!printing;
+ $('note').textContent=message||(swap?'Swap a numbered slot with a gold tile. Aim for '+(letters.length-1)+' swaps.':
+ compound&&left?'Join two tiles to form each word. Matching numbers share a tile.':!left?'Ready to print. Tap any numbered space to revise it.':
+ !page.undo.length?'Pick a tile below. Matching numbers share a letter.':
+ 'Setting '+(chosen+1)+' · Tap a letter already in use to swap.');
+}
+function assign(k,hint=false){
+ if(printing||page.done||!rack.includes(k))return;
+ const prev=page.slots.indexOf(k);
+ if(swap&&prev===chosen)return;
+ page.undo.push([chosen,page.slots.slice()]);
+ if(page.undo.length>35)page.undo.shift();
+ const old=page.slots[chosen];
+ if(prev!==-1)page.slots[prev]=old;
+ page.slots[chosen]=prev===chosen?'':k;
+ if(prev!==chosen){
+  for(let step=1;step<=letters.length;step++){
+   const j=(chosen+step)%letters.length;
+   if(!page.slots[j]){chosen=j;break}
+  }
+ }
+ wrong=[];clickSound(310,167);render(hint?'One tile set by the bindery.':null);
+ if(!still)for(let el of document.querySelectorAll('.cell[data-fresh]'))el.animate?.([{transform:'translateY(-3px)'},{transform:'translateY(0)'}],145);
+ save();
+}
+function undo(){
+ if(!page.undo.length||page.done||printing)return;
+ [chosen,page.slots]=page.undo.pop();
+ wrong=[];clickSound(186,122);render();save();
+}
+function hint(){
+ if(printing||page.done)return;
+ const a=letters.findIndex((k,j)=>page.slots[j]!==k);
+ if(a===-1){render('All three lines are ready to print.');return}
+ chosen=a;page.hints++;assign(letters[a],true);
+}
+function printPage(){
+ if(printing||page.done)return;
+ if(page.slots.includes('')){
+  chosen=page.slots.indexOf('');render('Set the remaining numbers before printing.');return;
+ }
+ printing=performance.now();render('Pulling a proof…');
+ clickSound(230,88);clickSound(191,67,.26);
+ setTimeout(()=>{
+  printing=0;wrong=[];
+  letters.forEach((k,i)=>{if(page.slots[i]!==k)wrong.push(i)});
+  if(wrong.length){
+   chosen=wrong[0];page.errors++;
+   render('Red numbers need a change. Swap two letters to correct them.');save();return;
+  }
+  page.done=true;
+  if(daily){
+   if(completedDay!==today)streak=completedDay===today-1?streak+1:1;
+   completedDay=today;
+  }else medals[index]=Math.max(medals[index],score());
+  clickSound(490,905);render('Edition printed');save();finished();
+ },still?60:535);
+}
+const score=()=>page.hints?1:page.errors||swap&&page.undo.length>=letters.length?2:3;
+function show(title,html,buttons){
+ if(printing)return;
+ $('title').textContent=title;$('body').innerHTML=html;
+ buttons.forEach(([label,action],i)=>{
+  let button=document.createElement('button');button.textContent=label;
+  if(!i)button.className='primary';
+  button.onclick=()=>{dialog.close();action?.()};$('body').append(button);
+ });
+ if(!dialog.open)dialog.showModal();
+ $('body').querySelector('.primary').focus({preventScroll:true});
+}
+function finished(){
+ let last=!daily&&index===manuscript.length-1;
+ const options=[['Edition book',()=>book()],['Print again',()=>begin(index,daily,true)]];
+ if(!daily&&!last)options.unshift(['Next · '+manuscript[index+1][0],()=>begin(index+1,false,!!medals[index+1])]);
+ const n=score();
+ show(daily?'Daily edition printed':last&&medals.every(Boolean)?'The book is bound':'Page printed',
+ '<div id="medals">'+'★'.repeat(n)+'☆'.repeat(3-n)+'</div><p>'+words.map(w=>w.answer.replace('+','')).join(' · ')+'</p><p>'+
+ (daily?'Daily streak · '+streak+(streak===1?' day':' days'):last?'Edition book · '+medals.reduce((a,b)=>a+b)+' stars out of 270.':n===3?'A clean first proof.':n===2?'Corrected without hints.':'Printed with a hint.')+'</p>',options);
+}
+function book(){
+ show('Edition book','<p>'+medals.filter(Boolean).length+' of 90 printed · '+medals.reduce((a,b)=>a+b)+' stars</p><div id="volume"></div><div class="pages"><button id="prev">←</button><span></span><button id="next">→</button></div>',
+ [['Repair workshop · 61–90',()=>{bookPart=6;book()}],['Daily edition'+(completedDay===today?' · ✓':''),()=>begin((today*17+9)%60,true)],['Restart this page',()=>begin(index,daily,true)],['Back',()=>{if(page.done)finished()}]]);
+ for(let i=bookPart*10;i<bookPart*10+10;i++){
+  const b=document.createElement('button');b.disabled=i>0&&![60,70,80].includes(i)&&!medals[i-1];
+  b.innerHTML=(i+1)+' · '+manuscript[i][0]+'<small>'+('★'.repeat(medals[i])||'—')+'</small>';
+  b.onclick=()=>{dialog.close();begin(i,false,!!medals[i])};$('volume').append(b);
+ }
+ document.querySelector('.pages span').textContent=(bookPart+1)+'/9';
+ $('prev').disabled=bookPart===0;$('next').disabled=bookPart===8;
+ $('prev').onclick=()=>{bookPart--;book()};$('next').onclick=()=>{bookPart++;book()};
+}
+function help(){
+ show('Shared type','<p><b>Complete all three words.</b> Every copy of a number uses the same letter. Select a numbered space, then choose a golden tile.</p><p>Choosing a used tile swaps it with your current letter. Tap the same tile again to clear it. Use the clues below each line.</p><p>Print a perfect first proof for three stars. A corrected proof earns two, and one with hints earns one.</p><p>Pages 61–70 are printing errors. Fix a numbered slot by selecting the correct tile. From page 71, each tile is a whole word fragment. From 81, repair the fragments in as few swaps as possible. Use Q W E R for fragment tiles from left to right.</p><p>Type letters or use numbers 1–7 to select slots. Arrows move, Backspace undoes and Enter prints. Try the daily page in the book menu.</p>',[['Back to work']]);
+}
+$('menu').onclick=book;$('help').onclick=help;$('undo').onclick=undo;$('hint').onclick=hint;
+$('print').onclick=printPage;
+$('sound').onclick=()=>{sound=!sound;soundIcon();save();clickSound(430,290)};
+dialog.oncancel=e=>{if(page.done)e.preventDefault()};
+document.addEventListener('keydown',e=>{
+ if(dialog.open||printing||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ const k=e.key;
+ if(k==='Backspace')undo();
+ else if(k==='Enter')printPage();
+ else if(k==='ArrowLeft'||k==='ArrowRight'){
+  chosen=(chosen+(k==='ArrowLeft'?-1:1)+letters.length)%letters.length;render();
+ }else if(/^[1-7]$/.test(k)&&Number(k)<=letters.length){chosen=Number(k)-1;render()}
+ else if(k==='Escape')book();
+ else if(compound&&'qwer'.includes(k.toLowerCase()))assign(rack['qwer'.indexOf(k.toLowerCase())]);
+ else if(/^[a-zA-Z]$/.test(k))assign(k.toUpperCase());
+ else return;
+ e.preventDefault();
+});
+if(saved.historyByPage&&typeof saved.historyByPage==='object'){
+ for(let k of Object.keys(saved.historyByPage))if(/^page\d{1,2}$/.test(k)||k==='daily'+today)historyByPage[k]=saved.historyByPage[k];
+}
+soundIcon();scene();window.addEventListener('resize',scene);requestAnimationFrame(paint);
+if(saved.daily)begin((today*17+9)%60,true);
+else begin(Number.isInteger(saved.index)&&manuscript[saved.index]?saved.index:0);
+</script>
+</body>
+</html>
